@@ -1,0 +1,77 @@
+/* 页面稍微宽一些 */
+.main {
+    max-width: 900px;
+}
+
+/* 文章标题 */
+.post-title {
+    font-weight: 600;
+}
+
+/* 首页文章卡片圆角 */
+.post-entry {
+    border-radius: 14px;
+}
+
+/* 图片圆角 */
+.post-content img {
+    border-radius: 10px;
+}
+
+/* 正文行距 */
+.post-content {
+    line-height: 1.9;
+}
+
+/* =========================
+   首页文章卡片：左图右文
+   ========================= */
+
+.post-entry:has(.entry-cover) {
+    display: grid;
+
+    /* 左边图片宽度 + 右边正文 */
+    grid-template-columns: 220px 1fr;
+
+    /* 图片和文字之间的距离 */
+    column-gap: 24px;
+
+    align-items: center;
+}
+
+
+/* 封面占左侧，并跨越标题、摘要、日期 */
+.post-entry:has(.entry-cover) .entry-cover {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+
+    margin: 0;
+}
+
+
+/* 固定封面尺寸 */
+.post-entry:has(.entry-cover) .entry-cover img {
+    width: 220px;
+    height: 150px;
+
+    /* 不拉伸变形，而是裁切 */
+    object-fit: cover;
+
+    object-position: center;
+
+    border-radius: 10px;
+}
+
+
+/* 右边文字 */
+.post-entry:has(.entry-cover) .entry-header,
+.post-entry:has(.entry-cover) .entry-content,
+.post-entry:has(.entry-cover) .entry-footer {
+    grid-column: 2;
+}
+
+
+/* 标题和摘要的间距稍微收紧 */
+.post-entry:has(.entry-cover) .entry-content {
+    margin: 6px 0;
+}

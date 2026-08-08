@@ -1,0 +1,35 @@
+baseURL = 'http://localhost:1313/'
+locale = 'zh-cn'
+title = "Nine's Diary"
+theme = 'PaperMod'
+
+[params]
+  defaultTheme = 'auto'
+  ShowReadingTime = false
+  ShowPostNavLinks = true
+  ShowBreadCrumbs = false
+  ShowCodeCopyButtons = true
+  ShowFullTextinRSS = true
+
+[params.homeInfoParams]
+  Title = "2026 · Singapore"
+  Content = """
+记录这一段时间的生活。
+
+照片、吃到的东西、走过的地方，还有一些零碎的想法。
+"""
+
+[[menu.main]]
+  name = '日记'
+  url = '/posts/'
+  weight = 10
+
+[[menu.main]]
+  name = '归档'
+  url = '/archives/'
+  weight = 20
+
+[[menu.main]]
+  name = '标签'
+  url = '/tags/'
+  weight = 30
