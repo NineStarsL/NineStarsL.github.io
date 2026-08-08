@@ -14,7 +14,17 @@
 }
 
 /* 图片圆角 */
+/* 文章正文图片 */
 .post-content img {
+    max-width: min(100%, 720px);
+    max-height: 450px;
+
+    width: auto;
+    height: auto;
+
+    display: block;
+    margin: 20px auto;
+
     border-radius: 10px;
 }
 
@@ -191,4 +201,27 @@ body.list .post-entry {
 /* 深色文章页 */
 :root[data-theme="dark"] .post-single {
     background: rgba(32, 32, 36, 0.82);
+}
+
+/* =========================
+   文章详情页封面图
+   ========================= */
+
+.post-single .entry-cover {
+    text-align: center;
+}
+
+.post-single .entry-cover img {
+    max-width: min(100%, 760px);
+    max-height: 600px;
+
+    width: auto;
+    height: auto;
+
+    display: block;
+    margin: 0 auto;
+
+    object-fit: contain;
+
+    border-radius: 12px;
 }
