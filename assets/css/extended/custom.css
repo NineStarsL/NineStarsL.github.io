@@ -155,6 +155,21 @@ body.list .post-entry {
     .post-single {
         padding: 20px;
     }
+
+    /* 手机上首页文章改为上图下文 */
+    .post-entry:has(.entry-cover) {
+        display: block;
+    }
+
+    .post-entry:has(.entry-cover) .entry-cover {
+        margin-bottom: 12px;
+    }
+
+    .post-entry:has(.entry-cover) .entry-cover img {
+        width: 100%;
+        height: 200px;
+        object-fit: cover;
+    }
 }
 
 /* =========================
