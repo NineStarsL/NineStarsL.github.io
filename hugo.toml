@@ -16,3 +16,8 @@ theme = 'PaperMod'
   Content = """
 All tragedy erased, I see only wonders.
 """
+
+[markup]
+  [markup.goldmark]
+    [markup.goldmark.renderer]
+      unsafe = true

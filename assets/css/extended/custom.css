@@ -225,3 +225,31 @@ body.list .post-entry {
 
     border-radius: 12px;
 }
+
+/* 两张图片并排 */
+.image-row {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    align-items: flex-start;
+    margin: 20px 0;
+}
+
+.image-row img {
+    width: calc(50% - 8px);
+    height: auto;
+    margin: 0 !important;
+    border-radius: 8px;
+}
+
+/* 手机屏幕自动变回上下排列 */
+@media (max-width: 600px) {
+    .image-row {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .image-row img {
+        width: 100%;
+    }
+}
