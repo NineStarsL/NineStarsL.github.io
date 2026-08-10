@@ -253,3 +253,108 @@ body.list .post-entry {
         width: 100%;
     }
 }
+
+/* 今日单曲卡片 */
+.post-content .song-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    position: relative;
+
+    max-width: 620px;
+    margin: 18px auto;
+    padding: 10px 14px;
+
+    color: var(--primary);
+    background: var(--entry);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+
+    text-decoration: none !important;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.post-content a.song-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+}
+
+.song-cover {
+    width: 76px;
+    height: 76px;
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    overflow: hidden;
+    border-radius: 10px;
+    background: var(--code-bg);
+}
+
+.post-content .song-cover img {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    border-radius: 12px;
+    object-fit: cover;
+}
+
+.song-info {
+    min-width: 0;
+    flex: 1;
+}
+
+.song-label {
+    margin-bottom: 4px;
+    color: var(--secondary);
+    font-size: 12px;
+    letter-spacing: 0.12em;
+}
+
+.song-title {
+    overflow: hidden;
+    font-size: 18px;
+    font-weight: 600;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.song-artist {
+    margin-top: 2px;
+    color: var(--secondary);
+    font-size: 14px;
+}
+
+
+.song-symbol {
+    padding-right: 8px;
+    color: var(--secondary);
+    font-size: 24px;
+}
+
+@media (max-width: 500px) {
+    .post-content .song-card {
+        gap: 12px;
+        padding: 12px;
+    }
+
+    .song-cover {
+        width: 76px;
+        height: 76px;
+    }
+
+    .song-symbol {
+        display: none;
+    }
+}
+
+/* 去掉歌曲卡片链接的下划线 */
+.post-content a.song-card,
+.post-content a.song-card:hover,
+.post-content a.song-card * {
+    text-decoration: none !important;
+    border-bottom: none !important;
+}

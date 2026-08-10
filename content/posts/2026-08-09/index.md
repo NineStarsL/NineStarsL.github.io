@@ -12,6 +12,14 @@ relative = true
 
 +++
 
+{{< song
+    title="空心"
+    artist="光泽"
+    cover="song-cover.jpg"
+    url="https://music.163.com/#/song?id=435288399"
+
+>}}
+
 更新...写点什么好呢？
 
 今日依旧睡大觉，~~最后是被酒店 clean 的工作人员按门铃叫醒的~~
@@ -52,3 +60,13 @@ relative = true
 好了，该干活了
 
 吗？
+
+吐了啊 Apple Pay 怎么又寄了我真服了，又得去咸鱼上淘礼品卡充值我的 ChatGPT 了...
+
+好了充好了，我的大爹我求您好好工作吧别再折腾我了
+
+好吧实际并没有开始工作，简单看了一下 X-mode 的模拟，跑去玩 Stable Diffusion 去了（）
+
+晚饭依旧啃大列巴...
+
+~~我明天一定要好好工作~~

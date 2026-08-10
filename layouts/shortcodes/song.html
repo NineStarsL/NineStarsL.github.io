@@ -1,0 +1,36 @@
+{{- $title := .Get "title" | default "未命名歌曲" -}}
+{{- $artist := .Get "artist" | default "未知歌手" -}}
+{{- $url := .Get "url" -}}
+{{- $cover := .Get "cover" -}}
+{{- $coverURL := $cover -}}
+
+{{- with .Page.Resources.GetMatch $cover -}}
+    {{- $coverURL = .RelPermalink -}}
+{{- end -}}
+
+{{- if $url -}}
+<a class="song-card" href="{{ $url }}" target="_blank" rel="noopener noreferrer">
+{{- else -}}
+<div class="song-card">
+{{- end -}}
+
+    <div class="song-cover">
+        {{- if $coverURL -}}
+        <img src="{{ $coverURL }}" alt="{{ $title }} - {{ $artist }}">
+        {{- else -}}
+        <span>♪</span>
+        {{- end -}}
+    </div>
+
+    <div class="song-info">
+        <div class="song-title">{{ $title }}</div>
+        <div class="song-artist">{{ $artist }}</div>
+    </div>
+
+    <div class="song-symbol">♫</div>
+
+{{- if $url -}}
+</a>
+{{- else -}}
+</div>
+{{- end -}}
