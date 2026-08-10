@@ -1,7 +1,7 @@
 +++
 date = '2026-08-10T13:23:54+08:00'
 draft = false
-title = '08.10'
+title = '08.10 DAY8'
 description = '出门？不出门？出门？不出门？出门？不出门？'
 tags = ['生活']
 
