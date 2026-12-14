@@ -1,0 +1,182 @@
+{{- define "main" }}
+{{- $pages := (where site.RegularPages "Type" "in" site.Params.mainSections).ByDate.Reverse }}
+{{- $dateMap := dict }}
+{{- range $pages }}
+  {{- $k := .Date.Format "2006-01-02" }}
+  {{- $list := index $dateMap $k | default slice }}
+  {{- $list = $list | append (dict "title" .Title "url" .Permalink "desc" (.Description | plainify | truncate 60)) }}
+  {{- $dateMap = merge $dateMap (dict $k $list) }}
+{{- end }}
+
+<header class="page-header">
+  <p class="page-kicker">ARCHIVE & CALENDAR</p>
+  <h1>{{ .Title }} <span class="header-count">{{ len $pages }}</span></h1>
+  {{- with .Description }}
+  <p class="post-description">{{ . }}</p>
+  {{- end }}
+</header>
+
+{{- if gt (len $pages) 0 }}
+<section class="archive-calendar-panel" aria-label="随笔日历">
+  <div class="calendar-toolbar">
+    <button type="button" class="cal-nav-btn" id="cal-prev" aria-label="上一个月">←</button>
+    <div class="calendar-month-label" id="cal-label"></div>
+    <button type="button" class="cal-nav-btn" id="cal-next" aria-label="下一个月">→</button>
+  </div>
+  <div class="calendar-weekdays" aria-hidden="true">
+    <span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span>
+  </div>
+  <div class="calendar-grid" id="cal-grid"></div>
+  <div class="calendar-day-detail" id="cal-detail" hidden></div>
+</section>
+
+<script id="archive-dates-data" type="application/json">{{ $dateMap | jsonify | safeJS }}</script>
+<script>
+  (function () {
+    const raw = document.getElementById("archive-dates-data");
+    if (!raw) return;
+    let dateMap = {};
+    try { dateMap = JSON.parse(raw.textContent || "{}"); } catch (e) { return; }
+    const dates = Object.keys(dateMap).sort();
+    if (!dates.length) return;
+
+    const latest = dates[dates.length - 1].split("-").map(Number);
+    let viewYear = latest[0];
+    let viewMonth = latest[1] - 1;
+
+    const labelEl = document.getElementById("cal-label");
+    const gridEl = document.getElementById("cal-grid");
+    const detailEl = document.getElementById("cal-detail");
+    const prevBtn = document.getElementById("cal-prev");
+    const nextBtn = document.getElementById("cal-next");
+
+    function pad(n) { return String(n).padStart(2, "0"); }
+
+    function showDetail(dateKey) {
+      const items = dateMap[dateKey];
+      if (!items || !items.length) {
+        detailEl.hidden = true;
+        return;
+      }
+      detailEl.hidden = false;
+      detailEl.innerHTML = "";
+      const head = document.createElement("div");
+      head.className = "cal-detail-date";
+      head.textContent = dateKey;
+      detailEl.appendChild(head);
+      items.forEach((item) => {
+        const a = document.createElement("a");
+        a.className = "cal-detail-link";
+        a.href = item.url;
+        const t = document.createElement("strong");
+        t.textContent = item.title;
+        a.appendChild(t);
+        if (item.desc) {
+          const s = document.createElement("span");
+          s.textContent = item.desc;
+          a.appendChild(s);
+        }
+        detailEl.appendChild(a);
+      });
+    }
+
+    function render() {
+      labelEl.textContent = `${viewYear} 年 ${pad(viewMonth + 1)} 月`;
+      gridEl.innerHTML = "";
+      detailEl.hidden = true;
+
+      const firstDay = new Date(viewYear, viewMonth, 1);
+      const startOffset = (firstDay.getDay() + 6) % 7;
+      const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
+
+      for (let i = 0; i < startOffset; i++) {
+        const empty = document.createElement("span");
+        empty.className = "cal-cell is-empty";
+        gridEl.appendChild(empty);
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const key = `${viewYear}-${pad(viewMonth + 1)}-${pad(day)}`;
+        const entries = dateMap[key];
+        if (entries && entries.length) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "cal-cell has-post";
+          btn.textContent = String(day);
+          btn.title = entries.map((e) => e.title).join(" / ");
+          btn.addEventListener("click", () => {
+            if (entries.length === 1) {
+              window.location.href = entries[0].url;
+            } else {
+              showDetail(key);
+            }
+          });
+          gridEl.appendChild(btn);
+        } else {
+          const cell = document.createElement("span");
+          cell.className = "cal-cell";
+          cell.textContent = String(day);
+          gridEl.appendChild(cell);
+        }
+      }
+    }
+
+    prevBtn.addEventListener("click", () => {
+      viewMonth--;
+      if (viewMonth < 0) { viewMonth = 11; viewYear--; }
+      render();
+    });
+    nextBtn.addEventListener("click", () => {
+      viewMonth++;
+      if (viewMonth > 11) { viewMonth = 0; viewYear++; }
+      render();
+    });
+
+    render();
+  })();
+</script>
+{{- end }}
+
+{{- range $pages.GroupByPublishDate "2006" }}
+{{- if ne .Key "0001" }}
+<div class="archive-year">
+  {{- $year := .Key }}
+  <h2 class="archive-year-header" id="{{ $year }}">
+    <a class="archive-header-link" href="#{{ $year }}">{{ $year }}</a>
+    <sup class="archive-count">{{ len .Pages }}</sup>
+  </h2>
+  {{- range .Pages.GroupByDate "01" }}
+  <div class="archive-month">
+    <h3 class="archive-month-header" id="{{ $year }}-{{ .Key }}">
+      <a class="archive-header-link" href="#{{ $year }}-{{ .Key }}">{{ .Key }} 月</a>
+      <sup class="archive-count">{{ len .Pages }}</sup>
+    </h3>
+    <div class="archive-posts">
+      {{- range .Pages }}
+      {{- if eq .Kind "page" }}
+      {{- $songs := partialCached "extract_post_songs.html" . .RelPermalink }}
+      <div class="archive-entry">
+        <span class="archive-day">{{ .Date.Format "01.02" }}</span>
+        <div class="archive-entry-main">
+          <h4 class="archive-entry-title entry-hint-parent">
+            {{- .Title | markdownify }}
+            {{- if .Draft }}<span class="entry-hint">草稿</span>{{- end }}
+          </h4>
+          {{- with .Description }}
+          <p class="archive-entry-desc">{{ . }}</p>
+          {{- end }}
+        </div>
+        {{- with index $songs 0 }}
+        <span class="archive-entry-song">♫ {{ .title }}</span>
+        {{- end }}
+        <a class="entry-link" aria-label="阅读 {{ .Title | plainify }}" href="{{ .Permalink }}"></a>
+      </div>
+      {{- end }}
+      {{- end }}
+    </div>
+  </div>
+  {{- end }}
+</div>
+{{- end }}
+{{- end }}
+{{- end }}

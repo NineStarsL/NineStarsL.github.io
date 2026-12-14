@@ -1,11 +1,53 @@
-{{- $title := .Get "title" | default "未命名歌曲" -}}
-{{- $artist := .Get "artist" | default "未知歌手" -}}
-{{- $url := .Get "url" -}}
-{{- $cover := .Get "cover" -}}
-{{- $coverURL := $cover -}}
+{{- $title := .Get "title" | default "" -}}
+{{- $artist := .Get "artist" | default "" -}}
+{{- $url := .Get "url" | default "" -}}
+{{- $cover := .Get "cover" | default "" -}}
+{{- $note := .Get "note" | default "" -}}
+{{- $coverURL := "" -}}
+{{- $metadata := dict -}}
 
-{{- with .Page.Resources.GetMatch $cover -}}
-    {{- $coverURL = .RelPermalink -}}
+{{- if and $url (or (not $title) (not $artist) (not $cover)) -}}
+    {{- with try (partial "song/netease.html" $url) -}}
+        {{- if .Err -}}
+            {{- warnf "song: 无法读取歌曲信息 %q：%s" $url .Err -}}
+        {{- else -}}
+            {{- $metadata = .Value -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+
+{{- $title = $title | default $metadata.title | default "未命名歌曲" -}}
+{{- $artist = $artist | default $metadata.artist | default "未知歌手" -}}
+
+{{- if $cover -}}
+    {{- $localCover := partial "find_image.html" (dict "page" .Page "src" $cover) -}}
+    {{- if $localCover -}}
+        {{- $processable := slice "jpeg" "jpg" "png" "webp" "tiff" "bmp" -}}
+        {{- if and hugo.IsExtended (in $processable $localCover.MediaType.SubType) -}}
+            {{- $sq := ($localCover.Filter images.AutoOrient).Fill "240x240 Center webp q82" -}}
+            {{- $coverURL = $sq.RelPermalink -}}
+        {{- else -}}
+            {{- $coverURL = $localCover.RelPermalink -}}
+        {{- end -}}
+    {{- else -}}
+        {{- $coverURL = $cover -}}
+    {{- end -}}
+{{- else -}}
+    {{- with $metadata.cover -}}
+        {{- with try (resources.GetRemote . (dict "timeout" "8s")) -}}
+            {{- with .Err -}}
+                {{- warnf "song: 无法下载歌曲封面 %q：%s" $url . -}}
+            {{- else with .Value -}}
+                {{- if eq .MediaType.MainType "image" -}}
+                    {{- $coverURL = .RelPermalink -}}
+                {{- else -}}
+                    {{- warnf "song: 歌曲封面没有返回图片 %q" $url -}}
+                {{- end -}}
+            {{- else -}}
+                {{- warnf "song: 未找到歌曲封面 %q" $url -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
 {{- end -}}
 
 {{- if $url -}}
@@ -13,22 +55,29 @@
 {{- else -}}
 <div class="song-card">
 {{- end -}}
-
-    <div class="song-cover">
-        {{- if $coverURL -}}
-        <img src="{{ $coverURL }}" alt="{{ $title }} - {{ $artist }}">
-        {{- else -}}
-        <span>♪</span>
-        {{- end -}}
+    <div class="song-cover-wrap">
+        <span class="song-vinyl" aria-hidden="true"></span>
+        <div class="song-cover">
+            {{- if $coverURL -}}
+            <img src="{{ $coverURL }}" alt="{{ $title }} - {{ $artist }}" width="80" height="80" loading="lazy" decoding="async" data-optimized="1">
+            {{- else -}}
+            <span class="song-placeholder" aria-hidden="true">♪</span>
+            {{- end -}}
+        </div>
     </div>
 
     <div class="song-info">
+        <div class="song-kicker">SONG OF THE DAY</div>
         <div class="song-title">{{ $title }}</div>
         <div class="song-artist">{{ $artist }}</div>
+        {{- with $note }}
+        <div class="song-note">“{{ . }}”</div>
+        {{- end }}
     </div>
 
-    <div class="song-symbol">♫</div>
-
+    <div class="song-action" aria-hidden="true">
+        {{- if $url }}↗{{- else }}♫{{- end }}
+    </div>
 {{- if $url -}}
 </a>
 {{- else -}}

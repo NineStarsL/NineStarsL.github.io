@@ -1,0 +1,31 @@
+{{- /* Case-insensitive image resource lookup within page bundle, then global assets. */ -}}
+{{- $page := .page -}}
+{{- $raw := .src | default "" -}}
+{{- $clean := strings.TrimPrefix "./" $raw -}}
+{{- $clean = strings.TrimPrefix "/" $clean -}}
+{{- $found := false -}}
+
+{{- if and $page $clean -}}
+  {{- $found = $page.Resources.Get $clean -}}
+  {{- if not $found -}}
+    {{- $found = ($page.Resources.ByType "image").GetMatch $clean -}}
+  {{- end -}}
+  {{- if not $found -}}
+    {{- $target := lower $clean -}}
+    {{- $targetBase := lower (path.Base $clean) -}}
+    {{- range ($page.Resources.ByType "image") -}}
+      {{- if not $found -}}
+        {{- $name := lower .Name -}}
+        {{- if or (eq $name $target) (eq (lower (path.Base .Name)) $targetBase) -}}
+          {{- $found = . -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- if and (not $found) $clean -}}
+  {{- $found = resources.Get $clean -}}
+{{- end -}}
+
+{{- return $found -}}

@@ -1,0 +1,68 @@
+{{- define "main" }}
+{{- $posts := (where site.RegularPages "Type" "in" site.Params.mainSections).ByDate.Reverse }}
+{{- $entries := slice }}
+{{- range $post := $posts }}
+  {{- range (partialCached "extract_post_songs.html" $post $post.RelPermalink) }}
+    {{- $entries = $entries | append (dict
+      "title" .title
+      "artist" .artist
+      "url" .url
+      "cover" .cover
+      "note" .note
+      "postTitle" $post.Title
+      "postURL" $post.Permalink
+      "postDate" ($post.Date.Format "2006.01.02")
+      "postMonth" ($post.Date.Format "2006 · 01")
+    ) }}
+  {{- end }}
+{{- end }}
+
+<header class="page-header songs-header">
+  <p class="page-kicker">SOUNDTRACK OF MY DAYS</p>
+  <h1>{{ .Title }} <span class="header-count">{{ len $entries }}</span></h1>
+  {{- with .Description }}
+  <p class="post-description">{{ . }}</p>
+  {{- end }}
+</header>
+
+{{- if gt (len $entries) 0 }}
+<section class="songs-wall" aria-label="随笔歌单墙">
+  {{- range $index, $item := $entries }}
+  <article class="song-wall-card">
+    <div class="song-wall-cover-wrap">
+      <span class="song-wall-index">{{ printf "%02d" (add $index 1) }}</span>
+      <div class="song-wall-cover">
+        {{- if $item.cover }}
+        <img src="{{ $item.cover }}" alt="{{ $item.title }} - {{ $item.artist }}" width="240" height="240" loading="lazy" decoding="async" data-optimized="1">
+        {{- else }}
+        <span class="song-placeholder" aria-hidden="true">♪</span>
+        {{- end }}
+      </div>
+    </div>
+
+    <div class="song-wall-body">
+      <h2 class="song-wall-title">{{ $item.title }}</h2>
+      <p class="song-wall-artist">{{ $item.artist }}</p>
+      {{- with $item.note }}
+      <p class="song-wall-note">“{{ . }}”</p>
+      {{- end }}
+      <div class="song-wall-footer">
+        <a class="song-diary-link" href="{{ $item.postURL }}">
+          <span>{{ $item.postDate }}</span>
+          <span class="meta-sep">·</span>
+          <span>{{ $item.postTitle }}</span>
+        </a>
+        {{- if $item.url }}
+        <a class="song-external-link" href="{{ $item.url }}" target="_blank" rel="noopener noreferrer" title="在网易云音乐收听">
+          听歌 ↗
+        </a>
+        {{- end }}
+      </div>
+    </div>
+  </article>
+  {{- end }}
+</section>
+{{- else }}
+<div class="empty-state">还没有记录任何单曲。</div>
+{{- end }}
+{{- end }}

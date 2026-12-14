@@ -1,0 +1,67 @@
+{{- define "main" }}
+
+<article class="post-single">
+  <header class="post-header">
+    <div class="post-eyebrow">
+      <a href="{{ "" | relURL }}" class="back-home-link">← 返回随笔</a>
+      {{- if not (.Param "hideMeta") }}
+      <span class="meta-sep" aria-hidden="true">/</span>
+      <div class="post-meta">
+        {{- partial "post_meta.html" . -}}
+      </div>
+      {{- end }}
+    </div>
+
+    <h1 class="post-title entry-hint-parent">
+      {{ .Title }}
+      {{- if .Draft }}
+      <span class="entry-hint" title="草稿">草稿</span>
+      {{- end }}
+    </h1>
+
+    {{- if .Description }}
+    <p class="post-description">{{ .Description }}</p>
+    {{- end }}
+  </header>
+
+  {{- $isHidden := (.Param "cover.hiddenInSingle") | default (.Param "cover.hidden") | default false }}
+  {{- partial "cover.html" (dict "cxt" . "IsSingle" true "isHidden" $isHidden) }}
+
+  {{- if (.Param "ShowToc") }}
+  {{- partial "toc.html" . }}
+  {{- end }}
+
+  {{- if .Content }}
+  {{- $renderedContent := .Content -}}
+  {{- if not (.Param "disableAnchoredHeadings") }}
+    {{- $renderedContent = partial "anchored_headings.html" $renderedContent -}}
+  {{- end }}
+  {{- $renderedContent = partial "optimize_html_images.html" (dict "page" . "content" $renderedContent) -}}
+  <div class="post-content md-content">
+    {{ $renderedContent }}
+  </div>
+  {{- end }}
+
+  {{- partial "extend_post_content.html" . }}
+
+  <footer class="post-footer">
+    {{- $tags := .Language.Params.Taxonomies.tag | default "tags" }}
+    {{- with ($.GetTerms $tags) }}
+    <ul class="post-tags">
+      {{- range . }}
+      <li><a href="{{ .Permalink }}"># {{ .LinkTitle }}</a></li>
+      {{- end }}
+    </ul>
+    {{- end }}
+
+    {{- if (.Param "ShowPostNavLinks") }}
+    {{- partial "post_nav_links.html" . }}
+    {{- end }}
+  </footer>
+
+  {{- if (.Param "comments") }}
+  {{- partial "comments.html" . }}
+  {{- end }}
+</article>
+
+{{- end }}

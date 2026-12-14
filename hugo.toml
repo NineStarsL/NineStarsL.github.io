@@ -1,15 +1,45 @@
+# GitHub Actions 部署时会自动通过 --baseURL 覆盖为线上地址
 baseURL = 'http://localhost:1313/'
 locale = 'zh-cn'
+defaultContentLanguage = 'zh'
+timeZone = 'Asia/Singapore'
+hasCJKLanguage = true
+enableEmoji = true
+timeout = '180s'
 title = "Nine's Diary"
 theme = 'PaperMod'
 
+[pagination]
+  pagerSize = 12
+
+[outputs]
+  home = ['HTML', 'RSS', 'JSON']
+
+[[cascade]]
+  [cascade.build]
+    publishResources = false
+
+[caches]
+  [caches.getresource]
+    dir = ':cacheDir/getresource'
+    maxAge = '720h'
+  [caches.images]
+    dir = ':cacheDir/images'
+    maxAge = -1
+
 [params]
   defaultTheme = 'auto'
+  # 可选前端默认视觉风格：'journal'（全屏纸感随笔）| 'glass'（清透毛玻璃）| 'zine'（极简文艺刊物）
+  defaultStyle = 'glass'
+  mainSections = ['posts']
+  DateFormat = '2006.01.02'
+  heroBackground = 'images/background.jpg'
   ShowReadingTime = false
   ShowPostNavLinks = true
   ShowBreadCrumbs = false
   ShowCodeCopyButtons = true
   ShowFullTextinRSS = true
+  ShowRssButtonInSectionTermList = true
 
 [params.homeInfoParams]
   Title = "2026 · Singapore"
@@ -17,7 +47,52 @@ theme = 'PaperMod'
 All tragedy erased, I see only wonders.
 """
 
+[params.fuseOpts]
+  isCaseSensitive = false
+  shouldSort = true
+  location = 0
+  distance = 1000
+  threshold = 0.35
+  minMatchCharLength = 1
+  ignoreLocation = true
+  keys = ['title', 'description', 'tags', 'songs', 'content']
+
+[[menu.main]]
+  identifier = 'home'
+  name = '随笔'
+  url = '/'
+  weight = 10
+
+[[menu.main]]
+  identifier = 'archives'
+  name = '归档'
+  url = '/archives/'
+  weight = 20
+
+[[menu.main]]
+  identifier = 'songs'
+  name = '歌单'
+  url = '/songs/'
+  weight = 30
+
+[[menu.main]]
+  identifier = 'tags'
+  name = '标签'
+  url = '/tags/'
+  weight = 40
+
+[[menu.main]]
+  identifier = 'search'
+  name = '搜索'
+  url = '/search/'
+  weight = 50
+
 [markup]
   [markup.goldmark]
     [markup.goldmark.renderer]
       unsafe = true
+    [markup.goldmark.extensions.passthrough]
+      enable = true
+      [markup.goldmark.extensions.passthrough.delimiters]
+        inline = [['$', '$'], ['\(', '\)']]
+        block = [['$$', '$$'], ['\[', '\]']]

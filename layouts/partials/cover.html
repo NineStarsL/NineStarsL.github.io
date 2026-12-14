@@ -1,0 +1,29 @@
+{{- with .cxt }}
+{{- if (and .Params.cover.image (not $.isHidden)) }}
+<figure class="entry-cover">
+    {{- $loading := cond $.IsSingle "eager" "lazy" }}
+    {{- $alt := (.Params.cover.alt | default .Params.cover.caption | default .Title | plainify) }}
+    {{- $cover := partial "find_image.html" (dict "page" . "src" .Params.cover.image) }}
+    {{- $variant := cond $.IsSingle "cover-single" "cover-list" }}
+
+    {{- if $cover }}
+      {{- partial "render_optimized_img.html" (dict
+        "img" $cover
+        "alt" $alt
+        "loading" $loading
+        "variant" $variant
+        "lightbox" $.IsSingle
+      ) }}
+    {{- else }}
+      {{- $imgdl := (.Params.cover.image) | relURL }}
+      <img loading="{{ $loading }}" decoding="async" src="{{ $imgdl }}" alt="{{ $alt }}"{{- if $.IsSingle }} data-lightbox="post" data-lightbox-src="{{ $imgdl }}"{{- end }}>
+    {{- end }}
+
+    {{- if $.IsSingle }}
+      {{- with .Params.cover.caption }}
+        <figcaption>{{ . | markdownify }}</figcaption>
+      {{- end }}
+    {{- end }}
+</figure>
+{{- end }}
+{{- end -}}

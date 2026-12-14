@@ -25,6 +25,7 @@ jobs:
 
     env:
       HUGO_VERSION: 0.164.0
+      HUGO_CACHEDIR: /tmp/hugo_cache
       TZ: Asia/Singapore
 
     steps:
@@ -37,6 +38,14 @@ jobs:
       - name: Setup Pages
         id: pages
         uses: actions/configure-pages@v6
+
+      - name: Cache Hugo resources and processed images
+        uses: actions/cache@v4
+        with:
+          path: /tmp/hugo_cache
+          key: hugo-${{ env.HUGO_VERSION }}-${{ hashFiles('hugo.toml', 'content/posts/**/index.md') }}
+          restore-keys: |
+            hugo-${{ env.HUGO_VERSION }}-
 
       - name: Install Hugo
         run: |

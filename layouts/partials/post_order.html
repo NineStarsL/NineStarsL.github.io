@@ -1,0 +1,5 @@
+{{- /* Pinned posts come first. Within each group Hugo sorts nonzero weights
+     ascending, then unweighted posts, with date/title/path as tie breakers. */ -}}
+{{- $pinned := where . "Params.pinned" true -}}
+{{- $others := where . "Params.pinned" "!=" true -}}
+{{- return (union $pinned.ByWeight $others.ByWeight) -}}

@@ -1,0 +1,162 @@
+/* =========================================================
+   Nine's Diary — Unified Design Tokens
+   3 Switchable Visual Styles (journal | glass | zine) × Light / Dark
+   ========================================================= */
+
+:root {
+  --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Segoe UI", "Microsoft YaHei", sans-serif;
+  --font-serif: "Songti SC", "Noto Serif SC", "Source Han Serif SC", "STSong", Georgia, serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  --nav-width: 1000px;
+  --main-width: 920px;
+  --reading-width: 720px;
+  --header-height: 66px;
+  --gap: 24px;
+  --content-gap: 22px;
+
+  /* Default: Editorial Paper Journal (Light, translucent over full-screen wallpaper) */
+  --bg-page: #f6f4ee;
+  --bg-surface: rgba(255, 253, 248, 0.80);
+  --bg-surface-hover: rgba(255, 253, 248, 0.90);
+  --bg-subtle: rgba(242, 238, 228, 0.72);
+  --bg-header: rgba(246, 244, 238, 0.78);
+  --border-subtle: rgba(214, 208, 194, 0.75);
+  --border-strong: rgba(188, 180, 162, 0.92);
+  --ink-primary: #202825;
+  --ink-body: #303935;
+  --ink-muted: #5d6761;
+  --ink-faint: #848e88;
+  --accent: #2c685b;
+  --accent-soft: rgba(44, 104, 91, 0.13);
+  --accent-warm: #c27652;
+  --card-radius: 16px;
+  --media-radius: 11px;
+  --card-shadow: 0 6px 22px rgba(24, 34, 30, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  --card-shadow-hover: 0 14px 32px rgba(24, 34, 30, 0.13), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --surface-blur: 14px;
+  --heading-font: var(--font-sans);
+
+  /* Sync PaperMod core variables */
+  --theme: var(--bg-page);
+  --entry: var(--bg-surface);
+  --primary: var(--ink-primary);
+  --secondary: var(--ink-muted);
+  --tertiary: var(--bg-subtle);
+  --content: var(--ink-body);
+  --border: var(--border-subtle);
+  --code-bg: var(--bg-subtle);
+  --code-block-bg: #1c2320;
+  --radius: var(--card-radius);
+}
+
+/* ---------- Journal · Dark ---------- */
+:root[data-theme="dark"] {
+  --bg-page: #121817;
+  --bg-surface: rgba(22, 31, 28, 0.66);
+  --bg-surface-hover: rgba(28, 39, 35, 0.78);
+  --bg-subtle: rgba(34, 46, 42, 0.58);
+  --bg-header: rgba(16, 23, 21, 0.72);
+  --border-subtle: rgba(132, 191, 169, 0.16);
+  --border-strong: rgba(132, 191, 169, 0.30);
+  --ink-primary: #eff3ed;
+  --ink-body: #dce3dc;
+  --ink-muted: #a6b5ac;
+  --ink-faint: #7c8d83;
+  --accent: #84c5ad;
+  --accent-soft: rgba(132, 197, 173, 0.16);
+  --accent-warm: #e0a580;
+  --card-shadow: 0 8px 26px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --card-shadow-hover: 0 14px 34px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+  --code-block-bg: rgba(16, 23, 21, 0.85);
+}
+
+/* ---------- Glass · Light (airy & visibly translucent) ---------- */
+:root[data-style="glass"] {
+  --bg-page: #eef2f5;
+  --bg-surface: rgba(255, 255, 255, 0.52);
+  --bg-surface-hover: rgba(255, 255, 255, 0.68);
+  --bg-subtle: rgba(255, 255, 255, 0.36);
+  --bg-header: rgba(255, 255, 255, 0.56);
+  --border-subtle: rgba(255, 255, 255, 0.65);
+  --border-strong: rgba(255, 255, 255, 0.88);
+  --ink-primary: #151e29;
+  --ink-body: #222e3c;
+  --ink-muted: #455364;
+  --ink-faint: #677688;
+  --accent: #1f6475;
+  --accent-soft: rgba(31, 100, 117, 0.14);
+  --accent-warm: #c9735b;
+  --card-radius: 20px;
+  --media-radius: 13px;
+  --card-shadow: 0 8px 30px rgba(18, 30, 45, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  --card-shadow-hover: 0 16px 40px rgba(18, 30, 45, 0.13), inset 0 1px 0 rgba(255, 255, 255, 0.90);
+  --surface-blur: 14px;
+}
+
+/* ---------- Glass · Dark (clear enough to see wallpaper underneath) ---------- */
+:root[data-style="glass"][data-theme="dark"] {
+  --bg-page: #0f141b;
+  --bg-surface: rgba(18, 24, 32, 0.42);
+  --bg-surface-hover: rgba(24, 32, 42, 0.56);
+  --bg-subtle: rgba(255, 255, 255, 0.09);
+  --bg-header: rgba(15, 20, 27, 0.56);
+  --border-subtle: rgba(255, 255, 255, 0.16);
+  --border-strong: rgba(255, 255, 255, 0.28);
+  --ink-primary: #f4f7fb;
+  --ink-body: #e3e9f1;
+  --ink-muted: #b7c3d3;
+  --ink-faint: #8c9bae;
+  --accent: #82d0de;
+  --accent-soft: rgba(130, 208, 222, 0.18);
+  --accent-warm: #e8a58b;
+  --card-shadow: 0 10px 32px rgba(0, 0, 0, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+  --card-shadow-hover: 0 16px 40px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+  --surface-blur: 14px;
+}
+
+/* ---------- Zine · Light ---------- */
+:root[data-style="zine"] {
+  --bg-page: #fafaf9;
+  --bg-surface: #ffffff;
+  --bg-surface-hover: #f5f5f4;
+  --bg-subtle: #f2f2f0;
+  --bg-header: rgba(250, 250, 249, 0.92);
+  --border-subtle: #e5e5e3;
+  --border-strong: #1c1c1e;
+  --ink-primary: #141416;
+  --ink-body: #2c2c30;
+  --ink-muted: #6c6c72;
+  --ink-faint: #9c9ca3;
+  --accent: #b8432e;
+  --accent-soft: rgba(184, 67, 46, 0.09);
+  --accent-warm: #b8432e;
+  --card-radius: 4px;
+  --media-radius: 3px;
+  --card-shadow: none;
+  --card-shadow-hover: none;
+  --surface-blur: 0px;
+  --heading-font: var(--font-serif);
+}
+
+/* ---------- Zine · Dark ---------- */
+:root[data-style="zine"][data-theme="dark"] {
+  --bg-page: #0e0e10;
+  --bg-surface: #151518;
+  --bg-surface-hover: #1b1b1f;
+  --bg-subtle: #1e1e23;
+  --bg-header: rgba(14, 14, 16, 0.90);
+  --border-subtle: #25252b;
+  --border-strong: #eaeaf0;
+  --ink-primary: #f4f4f6;
+  --ink-body: #d4d4dc;
+  --ink-muted: #8f8f99;
+  --ink-faint: #5e5e67;
+  --accent: #e0715b;
+  --accent-soft: rgba(224, 113, 91, 0.14);
+  --accent-warm: #e0715b;
+  --card-shadow: none;
+  --card-shadow-hover: none;
+  --surface-blur: 0px;
+  --heading-font: var(--font-serif);
+}

@@ -1,0 +1,148 @@
+{{- /* Resolve public song metadata; callers apply manual overrides and defaults. */ -}}
+{{- $id := "" -}}
+{{- $title := "" -}}
+{{- $artist := "" -}}
+{{- $cover := "" -}}
+{{- $error := "" -}}
+{{- $issues := slice -}}
+{{- $parsed := try (urls.Parse .) -}}
+
+{{- if $parsed.Err -}}
+  {{- $error = "invalid song URL" -}}
+{{- else if not $parsed.Value -}}
+  {{- $error = "invalid song URL" -}}
+{{- else -}}
+  {{- $url := $parsed.Value -}}
+  {{- if not (and (in (slice "http" "https") $url.Scheme) (in (slice "music.163.com" "y.music.163.com" "m.music.163.com") (lower $url.Hostname))) -}}
+    {{- $error = "unsupported NetEase song host or protocol" -}}
+  {{- else -}}
+    {{- $route := $url -}}
+    {{- if and (not (in (slice "/song" "/m/song") $route.Path)) $route.Fragment -}}
+      {{- $fragment := try (urls.Parse $route.Fragment) -}}
+      {{- if $fragment.Err -}}
+        {{- $error = "invalid song URL fragment" -}}
+      {{- else if $fragment.Value -}}
+        {{- if or $fragment.Value.Host $fragment.Value.Scheme -}}
+          {{- $error = "invalid song URL fragment" -}}
+        {{- else -}}
+          {{- $route = $fragment.Value -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+
+    {{- if not $error -}}
+      {{- if not (in (slice "/song" "/m/song") $route.Path) -}}
+        {{- $error = "URL does not identify a song" -}}
+      {{- else -}}
+        {{- $candidate := $route.Query.Get "id" -}}
+        {{- if not (findRE "^[0-9]+$" $candidate) -}}
+          {{- $error = "song ID must be a positive integer" -}}
+        {{- else -}}
+          {{- $decimal := replaceRE "^0+" "" $candidate | default "0" -}}
+          {{- $number := try (int $decimal) -}}
+          {{- if $number.Err -}}
+            {{- $error = "song ID is out of range" -}}
+          {{- else if le $number.Value 0 -}}
+            {{- $error = "song ID must be a positive integer" -}}
+          {{- else -}}
+            {{- $id = printf "%d" $number.Value -}}
+          {{- end -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- $song := dict -}}
+{{- if not $error -}}
+  {{- $endpoint := printf "https://music.163.com/api/song/detail/?id=%s&ids=%%5B%s%%5D" $id $id -}}
+  {{- $response := try (resources.GetRemote $endpoint (dict "timeout" "8s")) -}}
+  {{- if $response.Err -}}
+    {{- $error = printf "metadata request failed: %s" $response.Err -}}
+  {{- else if not $response.Value -}}
+    {{- $error = "metadata request returned no resource" -}}
+  {{- else -}}
+    {{- $decoded := try (transform.Unmarshal (dict "format" "json") $response.Value.Content) -}}
+    {{- if $decoded.Err -}}
+      {{- $error = "metadata response is not valid JSON" -}}
+    {{- else if not (reflect.IsMap $decoded.Value) -}}
+      {{- $error = "metadata response is not an object" -}}
+    {{- else -}}
+      {{- $data := $decoded.Value -}}
+      {{- $code := try (int (index $data "code")) -}}
+      {{- $songs := index $data "songs" -}}
+      {{- if or $code.Err (ne $code.Value 200) -}}
+        {{- $error = "metadata API did not report success" -}}
+      {{- else if not (and (reflect.IsSlice $songs) (gt (len $songs) 0)) -}}
+        {{- $error = "metadata response contains no songs" -}}
+      {{- else if not (reflect.IsMap (index $songs 0)) -}}
+        {{- $error = "metadata song is not an object" -}}
+      {{- else -}}
+        {{- $candidate := index $songs 0 -}}
+        {{- $songID := try (int (index $candidate "id")) -}}
+        {{- if or $songID.Err (ne (printf "%d" $songID.Value) $id) -}}
+          {{- $error = "metadata song ID does not match the requested song" -}}
+        {{- else -}}
+          {{- $song = $candidate -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- if not $error -}}
+  {{- $value := index $song "name" -}}
+  {{- if and (eq (printf "%T" $value) "string") (strings.TrimSpace $value) -}}
+    {{- $title = strings.TrimSpace $value -}}
+  {{- else -}}
+    {{- $issues = $issues | append "missing song title" -}}
+  {{- end -}}
+
+  {{- $names := slice -}}
+  {{- with index $song "artists" -}}
+    {{- if reflect.IsSlice . -}}
+      {{- range . -}}
+        {{- if reflect.IsMap . -}}
+          {{- $name := index . "name" -}}
+          {{- if and (eq (printf "%T" $name) "string") (strings.TrimSpace $name) -}}
+            {{- $names = $names | append (strings.TrimSpace $name) -}}
+          {{- end -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if $names -}}
+    {{- $artist = delimit $names " / " -}}
+  {{- else -}}
+    {{- $issues = $issues | append "missing song artists" -}}
+  {{- end -}}
+
+  {{- $coverSource := "" -}}
+  {{- with index $song "album" -}}
+    {{- if reflect.IsMap . -}}
+      {{- $value := index . "picUrl" -}}
+      {{- if eq (printf "%T" $value) "string" -}}
+        {{- $coverSource = $value -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $image := try (urls.Parse $coverSource) -}}
+  {{- if not $image.Err -}}
+    {{- with $image.Value -}}
+      {{- if and (in (slice "http" "https") .Scheme) (findRE "^p[0-9]+\\.music\\.126\\.net$" (lower .Host)) -}}
+        {{- /* Use the official JPEG thumbnail to avoid mismatched cover formats. */ -}}
+        {{- $cover = printf "https://%s%s?imageView&thumbnail=320x320&type=jpg" (lower .Hostname) (replaceRE "(?i)\\.(png|webp)$" ".jpg" .EscapedPath) -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if not $cover -}}
+    {{- $issues = $issues | append "missing or unsupported official cover URL" -}}
+  {{- end -}}
+{{- end -}}
+
+{{- if $error -}}
+  {{- warnf "song: unable to resolve NetEase URL %q: %s" . $error -}}
+{{- else if $issues -}}
+  {{- warnf "song: incomplete NetEase metadata for ID %s: %s" $id (delimit $issues "; ") -}}
+{{- end -}}
+{{- return (dict "id" $id "title" $title "artist" $artist "cover" $cover) -}}

@@ -1,0 +1,51 @@
+{{- $img := .img -}}
+{{- $alt := .alt | default "" -}}
+{{- $title := .title | default "" -}}
+{{- $loading := .loading | default "lazy" -}}
+{{- $class := .class | default "" -}}
+{{- $variant := .variant | default "content" -}}
+{{- $lightbox := .lightbox | default false -}}
+{{- $sizes := .sizes | default "" -}}
+
+{{- $processable := slice "jpeg" "jpg" "png" "webp" "tiff" "bmp" -}}
+{{- $canProcess := and $img hugo.IsExtended (in $processable $img.MediaType.SubType) -}}
+
+{{- if $canProcess -}}
+  {{- if eq $variant "cover-list" -}}
+    {{- $s1 := $img.Fill "600x400 Center webp q78" -}}
+    {{- $s2 := $img.Fill "960x640 Center webp q78" -}}
+    {{- $finalSizes := $sizes | default "(max-width: 768px) 100vw, 280px" -}}
+    <img src="{{ $s1.RelPermalink }}" srcset="{{ $s1.RelPermalink }} 600w, {{ $s2.RelPermalink }} 960w" sizes="{{ $finalSizes }}" width="{{ $s1.Width }}" height="{{ $s1.Height }}" alt="{{ $alt }}"{{- with $title }} title="{{ . }}"{{- end }}{{- with $class }} class="{{ . }}"{{- end }} loading="{{ $loading }}" decoding="async" data-optimized="1">
+  {{- else if eq $variant "thumb" -}}
+    {{- $thumb := $img.Fill "280x186 Center webp q76" -}}
+    <img src="{{ $thumb.RelPermalink }}" width="{{ $thumb.Width }}" height="{{ $thumb.Height }}" alt="{{ $alt }}"{{- with $class }} class="{{ . }}"{{- end }} loading="lazy" decoding="async" data-optimized="1">
+  {{- else if eq $variant "song" -}}
+    {{- $sq := $img.Fill "240x240 Center webp q80" -}}
+    <img src="{{ $sq.RelPermalink }}" width="{{ $sq.Width }}" height="{{ $sq.Height }}" alt="{{ $alt }}"{{- with $class }} class="{{ . }}"{{- end }} loading="lazy" decoding="async" data-optimized="1">
+  {{- else -}}
+    {{- $srcset := slice -}}
+    {{- $defaultImg := false -}}
+    {{- $fullImg := false -}}
+    {{- if gt $img.Width 800 -}}
+      {{- $small := $img.Resize "800x webp q80" -}}
+      {{- $srcset = $srcset | append (printf "%s %dw" $small.RelPermalink $small.Width) -}}
+      {{- $defaultImg = $small -}}
+    {{- end -}}
+    {{- if gt $img.Width 1500 -}}
+      {{- $large := $img.Resize "1500x webp q82" -}}
+      {{- $srcset = $srcset | append (printf "%s %dw" $large.RelPermalink $large.Width) -}}
+      {{- $fullImg = $large -}}
+    {{- else -}}
+      {{- $converted := $img.Process "webp q82" -}}
+      {{- $srcset = $srcset | append (printf "%s %dw" $converted.RelPermalink $converted.Width) -}}
+      {{- $fullImg = $converted -}}
+      {{- if not $defaultImg -}}
+        {{- $defaultImg = $converted -}}
+      {{- end -}}
+    {{- end -}}
+    {{- $finalSizes := $sizes | default "(max-width: 768px) 96vw, 860px" -}}
+    <img src="{{ $defaultImg.RelPermalink }}" srcset="{{ delimit $srcset ", " }}" sizes="{{ $finalSizes }}" width="{{ $defaultImg.Width }}" height="{{ $defaultImg.Height }}" alt="{{ $alt }}"{{- with $title }} title="{{ . }}"{{- end }}{{- with $class }} class="{{ . }}"{{- end }} loading="{{ $loading }}" decoding="async" data-optimized="1"{{- if $lightbox }} data-lightbox="post" data-lightbox-src="{{ $fullImg.RelPermalink }}"{{- end }}>
+  {{- end -}}
+{{- else if $img -}}
+  <img src="{{ $img.RelPermalink }}" alt="{{ $alt }}"{{- with $title }} title="{{ . }}"{{- end }}{{- with $class }} class="{{ . }}"{{- end }} loading="{{ $loading }}" decoding="async" data-optimized="1"{{- if $lightbox }} data-lightbox="post" data-lightbox-src="{{ $img.RelPermalink }}"{{- end }}>
+{{- end -}}

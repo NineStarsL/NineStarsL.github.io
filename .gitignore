@@ -1,3 +1,7 @@
 /public/
 /resources/_gen/
 .hugo_build.lock
+
+/content/posts/item-record/
+/.post-manager/
+/tools/post_manager/__pycache__/

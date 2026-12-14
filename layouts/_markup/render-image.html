@@ -1,0 +1,23 @@
+{{- $u := urls.Parse .Destination -}}
+{{- $alt := .Text | plainify -}}
+{{- $title := .Title | default "" -}}
+{{- $class := index .Attributes "class" | default "" -}}
+
+{{- if not $u.IsAbs -}}
+  {{- $img := partial "find_image.html" (dict "page" .PageInner "src" $u.Path) -}}
+  {{- if $img -}}
+    {{- partial "render_optimized_img.html" (dict
+      "img" $img
+      "alt" $alt
+      "title" $title
+      "class" $class
+      "loading" "lazy"
+      "variant" "content"
+      "lightbox" true
+    ) -}}
+  {{- else -}}
+    <img src="{{ $u.String }}" alt="{{ $alt }}"{{- with $title }} title="{{ . }}"{{- end }}{{- with $class }} class="{{ . }}"{{- end }} loading="lazy" decoding="async" data-lightbox="post" data-lightbox-src="{{ $u.String }}">
+  {{- end -}}
+{{- else -}}
+  <img src="{{ $u.String }}" alt="{{ $alt }}"{{- with $title }} title="{{ . }}"{{- end }}{{- with $class }} class="{{ . }}"{{- end }} loading="lazy" decoding="async" data-lightbox="post" data-lightbox-src="{{ $u.String }}">
+{{- end -}}

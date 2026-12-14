@@ -1,0 +1,2 @@
+{{- .Page.Store.Set "hasMath" true -}}
+{{- transform.ToMath .Inner (dict "displayMode" (eq .Type "block")) -}}

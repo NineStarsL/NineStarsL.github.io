@@ -3,7 +3,7 @@ date = '2026-08-08T22:00:00+08:00'
 draft = false
 title = '08.08 DAY6'
 description = '尝试搭一个博客'
-tags = ['生活', 'Singapore']
+tags = [ 'Singapore']
 
 [cover]
 image = 'cover.jpg'

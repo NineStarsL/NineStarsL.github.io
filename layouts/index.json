@@ -1,0 +1,21 @@
+{{- $items := slice -}}
+{{- range (where site.RegularPages "Type" "in" site.Params.mainSections) -}}
+  {{- if and (not .Params.searchHidden) (ne .Layout `archives`) (ne .Layout `search`) (ne .Layout `songs`) -}}
+    {{- $songs := partialCached "extract_post_songs.html" . .RelPermalink -}}
+    {{- $songNames := slice -}}
+    {{- range $songs -}}
+      {{- $songNames = $songNames | append (printf "%s %s" .title .artist) -}}
+    {{- end -}}
+    {{- $items = $items | append (dict
+      "title" .Title
+      "description" (.Description | plainify)
+      "date" (.Date.Format "2006.01.02")
+      "tags" (.Params.tags | default slice)
+      "songs" (delimit $songNames " / ")
+      "content" (.Plain | truncate 1200)
+      "permalink" .Permalink
+      "summary" (.Summary | plainify | truncate 140)
+    ) -}}
+  {{- end -}}
+{{- end -}}
+{{- $items | jsonify -}}

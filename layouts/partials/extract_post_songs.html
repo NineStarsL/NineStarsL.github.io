@@ -1,0 +1,74 @@
+{{- /* Extract all {{< song ... >}} shortcodes from a page's RawContent (excluding fenced code blocks). */ -}}
+{{- $page := . -}}
+{{- $raw := replaceRE "(?ms)```.*?```|~~~.*?~~~" "" ($page.RawContent | default "") -}}
+{{- $matches := findRE `(?s)\{\{<\s*song\b[^>]*>\}\}` $raw -}}
+{{- $songs := slice -}}
+
+{{- range $matches -}}
+  {{- $tag := . -}}
+  {{- $title := "" -}}
+  {{- $artist := "" -}}
+  {{- $url := "" -}}
+  {{- $cover := "" -}}
+  {{- $note := "" -}}
+
+  {{- with findRESubmatch `\btitle\s*=\s*"([^"]*)"` $tag 1 -}}
+    {{- $title = index (index . 0) 1 -}}
+  {{- end -}}
+  {{- with findRESubmatch `\bartist\s*=\s*"([^"]*)"` $tag 1 -}}
+    {{- $artist = index (index . 0) 1 -}}
+  {{- end -}}
+  {{- with findRESubmatch `\burl\s*=\s*"([^"]*)"` $tag 1 -}}
+    {{- $url = index (index . 0) 1 -}}
+  {{- end -}}
+  {{- with findRESubmatch `\bcover\s*=\s*"([^"]*)"` $tag 1 -}}
+    {{- $cover = index (index . 0) 1 -}}
+  {{- end -}}
+  {{- with findRESubmatch `\bnote\s*=\s*"([^"]*)"` $tag 1 -}}
+    {{- $note = index (index . 0) 1 -}}
+  {{- end -}}
+
+  {{- $meta := dict -}}
+  {{- if and $url (or (not $title) (not $artist) (not $cover)) -}}
+    {{- with try (partial "song/netease.html" $url) -}}
+      {{- if not .Err -}}
+        {{- $meta = .Value -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- $finalTitle := $title | default $meta.title | default "未命名歌曲" -}}
+  {{- $finalArtist := $artist | default $meta.artist | default "未知歌手" -}}
+  {{- $coverURL := "" -}}
+  {{- if $cover -}}
+    {{- $localCover := partial "find_image.html" (dict "page" $page "src" $cover) -}}
+    {{- if $localCover -}}
+      {{- $processable := slice "jpeg" "jpg" "png" "webp" "tiff" "bmp" -}}
+      {{- if and hugo.IsExtended (in $processable $localCover.MediaType.SubType) -}}
+        {{- $sq := ($localCover.Filter images.AutoOrient).Fill "240x240 Center webp q82" -}}
+        {{- $coverURL = $sq.RelPermalink -}}
+      {{- else -}}
+        {{- $coverURL = $localCover.RelPermalink -}}
+      {{- end -}}
+    {{- else -}}
+      {{- $coverURL = $cover -}}
+    {{- end -}}
+  {{- else if $meta.cover -}}
+    {{- with try (resources.GetRemote $meta.cover (dict "timeout" "8s")) -}}
+      {{- if and (not .Err) .Value (eq .Value.MediaType.MainType "image") -}}
+        {{- $coverURL = .Value.RelPermalink -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- $songs = $songs | append (dict
+    "id" ($meta.id | default "")
+    "title" $finalTitle
+    "artist" $finalArtist
+    "url" $url
+    "cover" $coverURL
+    "note" $note
+  ) -}}
+{{- end -}}
+
+{{- return $songs -}}

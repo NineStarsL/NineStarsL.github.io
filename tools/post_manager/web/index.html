@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="post-manager-token" content="__POST_MANAGER_TOKEN__">
+    <meta name="color-scheme" content="light dark">
+    <title>文章管理 · Nine's Diary</title>
+    <link rel="stylesheet" href="/styles.css">
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#posts-heading">跳到文章列表</a>
+    <div class="workspace">
+      <header class="page-header">
+        <div>
+          <p class="eyebrow"><span class="brand-mark" aria-hidden="true">N</span> NINE'S DIARY <span class="local-badge">本地工作台</span></p>
+          <h1>文章管理<span class="heading-dot" aria-hidden="true">.</span></h1>
+          <p class="intro">整理文章的显示、标签与首页顺序。</p>
+        </div>
+        <div class="header-actions">
+          <div class="button-row">
+            <button id="create-button" type="button" class="button primary mutation-control" disabled>+ 新建随笔</button>
+            <button id="git-button" type="button" class="button secondary mutation-control" aria-haspopup="dialog" disabled>Git 发布 <span id="git-count" class="count-badge">—</span></button>
+            <button id="refresh-button" type="button" class="button secondary">刷新列表</button>
+            <button id="undo-button" type="button" class="button secondary" disabled>撤销最近批次</button>
+            <button id="theme-button" type="button" class="button secondary">☾ 深色</button>
+          </div>
+          <div class="style-picker" role="group" aria-label="前台默认风格">
+            <span>前台默认风格</span>
+            <div class="segments">
+              <button type="button" class="mutation-control" data-style="journal" disabled>纸感随笔</button>
+              <button type="button" class="mutation-control" data-style="glass" disabled>清透玻璃</button>
+              <button type="button" class="mutation-control" data-style="zine" disabled>极简刊物</button>
+            </div>
+          </div>
+          <p id="batch-info" class="muted small">暂无可撤销的批次</p>
+        </div>
+      </header>
+
+      <main>
+        <div id="notice" class="notice" role="status" aria-live="polite" hidden>
+          <span id="notice-text"></span>
+          <button id="notice-refresh" type="button" class="text-button" hidden>重新读取</button>
+        </div>
+
+        <section class="stats" aria-label="文章概况">
+          <div class="stat-card"><span class="stat-label">全部文章</span><strong id="stat-total">—</strong><span class="stat-unit">篇记录</span></div>
+          <div class="stat-card"><span class="stat-label"><i class="status-dot visible" aria-hidden="true"></i> 已发布</span><strong id="stat-visible">—</strong><span class="stat-unit">篇文章</span></div>
+          <div class="stat-card"><span class="stat-label"><i class="status-dot hidden-dot" aria-hidden="true"></i> 已隐藏</span><strong id="stat-hidden">—</strong><span class="stat-unit">篇文章</span></div>
+          <button type="button" class="stat-card" aria-controls="health-panel"><span class="stat-label">体检提醒 ↘</span><strong id="stat-health">—</strong><span class="stat-unit">项问题</span></button>
+          <button type="button" class="stat-card" aria-controls="song-duplicates"><span class="stat-label">重复歌曲 ↘</span><strong id="stat-duplicates">—</strong><span class="stat-unit">首歌曲</span></button>
+        </section>
+
+        <section class="panel filter-panel" aria-label="筛选文章">
+          <div class="filter-grid">
+            <label class="field search-field" for="search-input"><span>搜索标题</span><input id="search-input" type="search" placeholder="输入文章标题…" autocomplete="off"></label>
+            <div class="date-filter"><label class="field" for="date-from"><span>开始日期</span><input id="date-from" type="date"></label><span class="date-separator" aria-hidden="true">—</span><label class="field" for="date-to"><span>结束日期</span><input id="date-to" type="date"></label></div>
+            <label class="field" for="tag-filter"><span>标签</span><select id="tag-filter"><option value="">全部标签</option></select></label>
+            <label class="field" for="status-filter"><span>显示状态</span><select id="status-filter"><option value="all">全部状态</option><option value="published">已发布</option><option value="draft">已隐藏</option><option value="scheduled">待发布</option><option value="expired">已过期</option></select></label>
+            <button id="reset-filters" type="button" class="text-button reset-filters">重置筛选</button>
+          </div>
+        </section>
+
+        <section class="panel posts-panel" aria-labelledby="posts-heading">
+          <div class="section-heading">
+            <div><h2 id="posts-heading" tabindex="-1">文章列表 <span id="filtered-count" class="count-badge">0</span></h2><p class="sort-help">置顶优先 → 排序值从小到大 → 日期从新到旧；留空按日期</p></div>
+            <p id="load-status" class="load-status" role="status" aria-live="polite">正在读取文章…</p>
+          </div>
+
+          <div class="selection-bar"><span><strong id="selected-count">0</strong> 篇已选</span><button id="clear-selection" type="button" class="text-button" disabled>清空选择</button><span class="selection-hint">全选仅作用于当前筛选结果</span></div>
+          <div id="bulk-toolbar" class="bulk-toolbar" role="group" aria-label="批量操作">
+            <div class="action-group"><span class="action-label">显示</span><button type="button" class="button compact secondary mutation-control" data-needs-selection="true" data-bulk="show" disabled>显示</button><button type="button" class="button compact secondary mutation-control" data-needs-selection="true" data-bulk="hide" disabled>隐藏</button></div>
+            <div class="action-group"><span class="action-label">置顶</span><button type="button" class="button compact secondary mutation-control" data-needs-selection="true" data-bulk="pin" disabled>置顶</button><button type="button" class="button compact secondary mutation-control" data-needs-selection="true" data-bulk="unpin" disabled>取消置顶</button></div>
+            <div class="action-group"><label class="action-label" for="bulk-weight">排序</label><input id="bulk-weight" class="compact-input mutation-control" data-needs-selection="true" type="number" min="1" step="1" placeholder="正整数" aria-label="批量排序值" disabled><button type="button" class="button compact secondary mutation-control" data-needs-selection="true" data-bulk="weight" disabled>设置</button><button type="button" class="text-button mutation-control" data-needs-selection="true" data-bulk="clear-weight" disabled>清除</button></div>
+            <div class="action-group tags-action"><label class="action-label" for="bulk-tags">标签</label><input id="bulk-tags" class="tags-input mutation-control" data-needs-selection="true" type="text" placeholder="多个标签用逗号分隔" disabled><button type="button" class="button compact secondary mutation-control" data-needs-selection="true" data-bulk="add-tags" disabled>添加</button><button type="button" class="text-button mutation-control" data-needs-selection="true" data-bulk="remove-tags" disabled>移除</button></div>
+          </div>
+
+          <div id="table-container" class="table-scroll" role="region" aria-label="文章列表，可横向滚动" tabindex="0" aria-busy="true">
+            <table class="posts-table">
+              <thead><tr><th class="checkbox-cell" scope="col"><input id="select-all" type="checkbox" aria-label="全选当前筛选结果" disabled></th><th scope="col">日期</th><th class="title-column" scope="col">文章</th><th scope="col">显示状态</th><th class="tags-column" scope="col">标签</th><th scope="col">置顶</th><th scope="col">排序值</th><th class="song-column" scope="col">每日音乐</th></tr></thead>
+              <tbody id="posts-body"><tr><td colspan="8" class="empty-cell">正在读取文章…</td></tr></tbody>
+            </table>
+          </div>
+          <div class="table-footer"><span id="table-summary">准备读取本地文章</span><span>列表改动均先预览，再确认应用</span></div>
+          <p class="visibility-help">显示 / 隐藏仅调整草稿状态，保留原日期；未来及过期文章仍遵循 Hugo 发布规则。使用 <code>hugo server -D</code> 预览时，隐藏文章仍会显示。</p>
+        </section>
+
+        <details id="health-panel" class="panel duplicates-panel">
+          <summary><span><span class="section-kicker">POST HEALTH</span><span class="duplicates-title">文章健康体检 <span id="health-count" class="count-badge">0</span></span></span><span class="details-caption">按文章查看问题 <span class="chevron" aria-hidden="true">⌄</span></span></summary>
+          <div class="duplicates-content">
+            <div id="health-counts"></div>
+            <div id="health-groups"></div>
+          </div>
+        </details>
+
+        <details id="song-duplicates" class="panel duplicates-panel">
+          <summary><span><span class="section-kicker">MUSIC INDEX</span><span class="duplicates-title">重复歌曲 <span id="duplicates-count" class="count-badge">0</span></span></span><span class="details-caption">查看全部文章的使用记录 <span class="chevron" aria-hidden="true">⌄</span></span></summary>
+          <div class="duplicates-content"><p class="muted small">按文章中的网易云歌曲 ID 分组；信息来自本地文章，无需联网。</p><div id="duplicate-groups"><p class="muted">读取文章后，将在这里显示重复使用的歌曲。</p></div></div>
+        </details>
+
+        <details id="source-errors" class="source-errors" hidden><summary id="source-error-summary">部分文章未能读取</summary><ul id="source-error-list"></ul></details>
+      </main>
+      <footer class="page-footer"><span>NINE'S DIARY · 内容工作台</span><span>先整理，再发布。</span></footer>
+    </div>
+
+    <dialog id="git-dialog" aria-labelledby="git-heading">
+      <form id="git-form">
+        <div class="dialog-heading">
+          <p class="section-kicker">GIT</p>
+          <h2 id="git-heading">Git 发布</h2>
+          <p>将用 git add -A 提交整个仓库的所有变更，包括删除和新增的文件。请先核对列表。</p>
+        </div>
+        <div class="git-fields">
+          <strong id="git-summary"></strong>
+          <ul id="git-files" aria-label="变更文件" tabindex="0"></ul>
+          <label class="field"><span>提交说明</span><input id="git-message" type="text" placeholder="留空自动生成 Update essays YYYY-MM-DD HH:MM"></label>
+          <label><input id="git-push" type="checkbox" checked> 提交后立即推送到远程（git push）</label>
+          <div id="git-progress-wrap" class="git-progress-wrap" hidden>
+            <div class="git-progress-head">
+              <span id="git-stage">准备中…</span>
+              <strong id="git-percent">0%</strong>
+            </div>
+            <div class="git-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="git-progress-track">
+              <div id="git-progress-bar" class="git-progress-fill"></div>
+            </div>
+            <p id="git-detail" class="git-detail muted small"></p>
+            <pre id="git-log" class="git-log" hidden></pre>
+          </div>
+          <div id="git-output" role="status"></div>
+        </div>
+        <div class="dialog-footer">
+          <div class="button-row">
+            <button id="git-close" type="button" class="button secondary">关闭</button>
+            <button id="git-cancel" type="button" class="button secondary" hidden>取消推送</button>
+          </div>
+          <button id="git-submit" type="submit" class="button primary" disabled>提交并推送</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="create-dialog" aria-labelledby="create-heading">
+      <form id="create-form">
+        <div class="dialog-heading"><p class="section-kicker">NEW ENTRY</p><h2 id="create-heading">新建随笔</h2></div>
+        <div class="create-fields">
+          <label class="field"><span>日期</span><input name="date" type="date" required></label>
+          <label class="field wide"><span>标题</span><input name="title" placeholder="留空自动生成 MM.DD" autofocus></label>
+          <label class="field full"><span>简介</span><textarea name="description" rows="2"></textarea></label>
+          <label class="field full"><span>标签</span><input name="tags" placeholder="多个标签用逗号分隔" value="生活"></label>
+          <label class="field full"><span>网易云歌曲链接（可选）</span><input name="songUrl" type="url" placeholder="https://music.163.com/song?id=…"></label>
+          <label class="field"><span>地点（可选）</span><input name="location"></label>
+          <label class="field"><span>心情（可选）</span><input name="mood"></label>
+          <label class="field"><span>天气（可选）</span><input name="weather"></label>
+        </div>
+        <div class="dialog-footer">
+          <div role="alert" class="notice error" id="create-error" hidden></div>
+          <label><input type="checkbox" name="draft" checked> 先设为草稿</label>
+          <div class="button-row">
+            <button type="button" class="button secondary" id="cancel-create">取消</button>
+            <button type="submit" class="button primary">创建随笔</button>
+          </div>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="preview-dialog" aria-labelledby="dialog-title" aria-describedby="dialog-description">
+      <div class="dialog-heading"><p class="section-kicker">REVIEW CHANGES</p><h2 id="dialog-title">确认变更</h2><p id="dialog-description"></p></div>
+      <div id="dialog-error" class="notice error" role="alert" hidden><span id="dialog-error-text"></span><button id="dialog-refresh" type="button" class="text-button">关闭并刷新列表</button></div>
+      <div id="preview-changes" class="preview-changes"></div>
+      <div class="dialog-footer"><span id="dialog-footnote" class="muted small">确认后将写入文章文件。</span><div class="button-row"><button id="cancel-preview" type="button" class="button secondary">取消</button><button id="apply-button" type="button" class="button primary">应用变更</button></div></div>
+    </dialog>
+    <noscript><p class="noscript">请启用 JavaScript 后使用本地文章管理面板。</p></noscript>
+  </body>
+</html>

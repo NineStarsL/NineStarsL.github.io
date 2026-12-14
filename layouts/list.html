@@ -1,0 +1,188 @@
+{{- define "main" }}
+
+{{- if not .IsHome | and .Title }}
+<header class="page-header">
+  {{- partial "breadcrumbs.html" . }}
+  <div class="page-header-row">
+    <h1>
+      {{- if eq .Kind "term" }}<span class="term-hash">#</span>{{ end }}{{ .Title }}
+      {{- if and (or (eq .Kind "term") (eq .Kind "section")) (.Param "ShowRssButtonInSectionTermList") }}
+      {{- with .OutputFormats.Get "rss" }}
+      <a class="rss-inline-btn" href="{{ .RelPermalink }}" title="RSS 订阅" aria-label="RSS">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" width="18" height="18">
+          <path d="M4 11a9 9 0 0 1 9 9" />
+          <path d="M4 4a16 16 0 0 1 16 16" />
+          <circle cx="5" cy="19" r="1" />
+        </svg>
+      </a>
+      {{- end }}
+      {{- end }}
+    </h1>
+  </div>
+  {{- if .Description }}
+  <div class="post-description">
+    {{ .Description | markdownify }}
+  </div>
+  {{- end }}
+</header>
+{{- end }}
+
+{{- if .Content }}
+<div class="post-content md-content">
+  {{- if not (.Param "disableAnchoredHeadings") }}
+  {{- partial "anchored_headings.html" .Content -}}
+  {{- else }}{{ .Content }}{{ end }}
+</div>
+{{- end }}
+
+{{- $pages := union .RegularPages .Sections }}
+{{- if .IsHome }}
+  {{- $pages = where site.RegularPages "Type" "in" site.Params.mainSections }}
+  {{- $pages = where $pages "Params.hiddenInHomeList" "!=" "true" }}
+{{- end }}
+
+{{- if or .IsHome (eq .Kind "section") (eq .Kind "term") }}
+  {{- $pages = partial "post_order.html" $pages }}
+{{- end }}
+
+{{- $paginator := .Paginate $pages }}
+
+{{- if and .IsHome site.Params.homeInfoParams (eq $paginator.PageNumber 1) }}
+{{- $allPosts := where site.RegularPages "Type" "in" site.Params.mainSections }}
+{{- $songTotal := 0 }}
+{{- range $allPosts }}
+  {{- $songTotal = add $songTotal (len (partialCached "extract_post_songs.html" . .RelPermalink)) }}
+{{- end }}
+<section class="home-hero">
+  <div class="home-hero-inner">
+    <p class="hero-kicker">ESSAYS &amp; PHOTO NOTES</p>
+    <h1 class="hero-title">{{ site.Params.homeInfoParams.Title | markdownify }}</h1>
+    <div class="hero-subtitle">
+      {{ site.Params.homeInfoParams.Content | $.Page.RenderString (dict "display" "block") }}
+    </div>
+    <div class="hero-stats">
+      <span><strong>{{ len $allPosts }}</strong> 篇随笔</span>
+      <span class="meta-sep" aria-hidden="true">·</span>
+      <a href="{{ "songs/" | relURL }}"><strong>{{ $songTotal }}</strong> 首单曲</a>
+      <span class="meta-sep" aria-hidden="true">·</span>
+      <a href="{{ "archives/" | relURL }}">按时间翻阅 →</a>
+    </div>
+  </div>
+</section>
+{{- end }}
+
+{{- $term := .Data.Term }}
+{{- $useMonthDividers := and (or .IsHome (eq .Kind "section")) (gt (len $paginator.Pages) 0) }}
+{{- $lastGroup := "" }}
+
+<div class="diary-feed">
+{{- range $index, $page := $paginator.Pages }}
+  {{- $isPinned := eq .Params.pinned true }}
+  {{- if $useMonthDividers }}
+    {{- $groupKey := cond $isPinned "PINNED" (.Date.Format "2006-01") }}
+    {{- if ne $groupKey $lastGroup }}
+      {{- $lastGroup = $groupKey }}
+      <div class="feed-month-divider">
+        {{- if $isPinned }}
+          <span class="month-en">PINNED</span>
+          <span class="month-line" aria-hidden="true"></span>
+          <span class="month-num">置顶</span>
+        {{- else }}
+          <span class="month-en">{{ .Date.Format "2006 · January" | upper }}</span>
+          <span class="month-line" aria-hidden="true"></span>
+          <span class="month-num">{{ .Date.Format "01" }}</span>
+        {{- end }}
+      </div>
+    {{- end }}
+  {{- end }}
+
+  {{- $class := "post-entry" }}
+  {{- if $term }}
+    {{- $class = "post-entry tag-entry" }}
+  {{- end }}
+  {{- $isHidden := (.Param "cover.hiddenInList") | default (.Param "cover.hidden") | default false }}
+  {{- $hasCover := and .Params.cover.image (not $isHidden) }}
+  {{- $songs := partialCached "extract_post_songs.html" . .RelPermalink }}
+
+  <article class="{{ $class }}{{ if not $hasCover }} no-cover{{ end }}{{ if $isPinned }} is-pinned{{ end }}">
+    <div class="entry-date-stamp" aria-hidden="true">
+      <span class="stamp-day">{{ .Date.Format "02" }}</span>
+      <span class="stamp-weekday">{{ .Date.Format "Mon" | upper }}</span>
+      <span class="stamp-ym">{{ .Date.Format "06.01" }}</span>
+    </div>
+
+    {{- if $hasCover }}
+      {{- partial "cover.html" (dict "cxt" . "IsSingle" false "isHidden" $isHidden) }}
+    {{- end }}
+
+    <div class="entry-body">
+      <header class="entry-header">
+        <h2 class="entry-hint-parent">
+          {{- .Title }}
+          {{- if $isPinned }}
+          <span class="post-pin-badge">置顶</span>
+          {{- end }}
+          {{- if .Draft }}
+          <span class="entry-hint" title="草稿">草稿</span>
+          {{- end }}
+        </h2>
+      </header>
+
+      {{- if (ne (.Param "hideSummary") true) }}
+      {{- $summaryText := .Description | plainify | htmlUnescape | strings.TrimSpace }}
+      {{- if not $summaryText }}
+        {{- $summaryText = .Summary | plainify | htmlUnescape | strings.TrimSpace | truncate 96 }}
+      {{- end }}
+      {{- if $summaryText }}
+      <div class="entry-content">
+        <p class="post-description">{{ $summaryText }}</p>
+      </div>
+      {{- end }}
+      {{- end }}
+
+      <footer class="entry-footer">
+        <div class="entry-footer-row">
+          <div class="entry-meta-line">
+            {{- partial "post_meta.html" . -}}
+          </div>
+          {{- with .Params.tags }}
+          <div class="entry-tags-row">
+            {{- range first 3 . }}
+              <span class="entry-tag-pill">#{{ . }}</span>
+            {{- end }}
+          </div>
+          {{- end }}
+        </div>
+        {{- with index $songs 0 }}
+        <div class="entry-song-row">
+          <span class="entry-song-pill" title="单曲：{{ .title }} - {{ .artist }}">♫ {{ .title }}{{- if .artist }} · {{ .artist }}{{- end }}</span>
+        </div>
+        {{- end }}
+      </footer>
+    </div>
+
+    <a class="entry-link" aria-label="阅读 {{ .Title | plainify }}" href="{{ .Permalink }}"></a>
+  </article>
+{{- end }}
+</div>
+
+{{- if gt $paginator.TotalPages 1 }}
+<footer class="page-footer">
+  <nav class="pagination" aria-label="分页导航">
+    {{- if $paginator.HasPrev }}
+    <a class="prev" href="{{ $paginator.Prev.URL | absURL }}">
+      ← 上一页
+    </a>
+    {{- end }}
+    <span class="pagination-info">{{ $paginator.PageNumber }} / {{ $paginator.TotalPages }}</span>
+    {{- if $paginator.HasNext }}
+    <a class="next" href="{{ $paginator.Next.URL | absURL }}">
+      下一页 →
+    </a>
+    {{- end }}
+  </nav>
+</footer>
+{{- end }}
+
+{{- end }}

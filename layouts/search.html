@@ -1,0 +1,140 @@
+{{- define "main" }}
+<header class="page-header">
+  <p class="page-kicker">SEARCH ESSAYS</p>
+  <h1>{{ .Title }}</h1>
+  {{- with .Description }}
+  <p class="post-description">{{ . }}</p>
+  {{- end }}
+</header>
+
+<div id="searchbox" class="searchbox">
+  <div class="search-input-wrap">
+    <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none"
+      stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="11" cy="11" r="8"></circle>
+      <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+    </svg>
+    <input id="searchInput" autofocus placeholder="{{ .Params.placeholder | default "输入关键词检索…" }}"
+      aria-label="搜索随笔" type="search" autocomplete="off" maxlength="64">
+  </div>
+  <p id="searchStatus" class="search-status" aria-live="polite"></p>
+  <ul id="searchResults" class="searchResults" aria-label="搜索结果"></ul>
+</div>
+
+<script>
+  (function () {
+    const input = document.getElementById("searchInput");
+    const resultsEl = document.getElementById("searchResults");
+    const statusEl = document.getElementById("searchStatus");
+    if (!input || !resultsEl) return;
+
+    let docs = null;
+    let loadingPromise = null;
+
+    function loadIndex() {
+      if (docs) return Promise.resolve(docs);
+      if (!loadingPromise) {
+        statusEl.textContent = "正在载入索引…";
+        loadingPromise = fetch({{ "index.json" | relURL | jsonify }})
+          .then((res) => {
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            return res.json();
+          })
+          .then((data) => {
+            docs = Array.isArray(data) ? data : [];
+            statusEl.textContent = `已索引 ${docs.length} 篇随笔，输入关键词即可即时检索`;
+            return docs;
+          })
+          .catch(() => {
+            statusEl.textContent = "索引载入失败，请稍后重试。";
+            return [];
+          });
+      }
+      return loadingPromise;
+    }
+
+    function render(query) {
+      const q = query.trim().toLowerCase();
+      resultsEl.innerHTML = "";
+      if (!q) {
+        if (docs) statusEl.textContent = `已索引 ${docs.length} 篇随笔，输入关键词即可即时检索`;
+        return;
+      }
+      const tokens = q.split(/\s+/).filter(Boolean);
+      const matched = (docs || []).map((doc) => {
+        const title = (doc.title || "").toLowerCase();
+        const desc = (doc.description || "").toLowerCase();
+        const tags = (doc.tags || []).join(" ").toLowerCase();
+        const songs = (doc.songs || "").toLowerCase();
+        const content = (doc.content || "").toLowerCase();
+        const haystack = [title, desc, tags, songs, content].join("\n");
+        if (!tokens.every((t) => haystack.includes(t))) return null;
+        let score = 0;
+        tokens.forEach((t) => {
+          if (title.includes(t)) score += 10;
+          if (desc.includes(t)) score += 6;
+          if (songs.includes(t)) score += 5;
+          if (tags.includes(t)) score += 4;
+          if (content.includes(t)) score += 1;
+        });
+        return { doc, score };
+      }).filter(Boolean).sort((a, b) => b.score - a.score);
+
+      statusEl.textContent = matched.length
+        ? `找到 ${matched.length} 篇相关随笔`
+        : `没有找到包含 “${query.trim()}” 的随笔`;
+
+      matched.forEach(({ doc }) => {
+        const li = document.createElement("li");
+        li.className = "post-entry search-result-card";
+        const a = document.createElement("a");
+        a.href = doc.permalink;
+        a.className = "search-result-link";
+
+        const top = document.createElement("div");
+        top.className = "search-result-top";
+        const h2 = document.createElement("h2");
+        h2.textContent = doc.title;
+        const date = document.createElement("span");
+        date.className = "search-result-date";
+        date.textContent = doc.date || "";
+        top.appendChild(h2);
+        top.appendChild(date);
+        a.appendChild(top);
+
+        if (doc.description || doc.summary) {
+          const p = document.createElement("p");
+          p.className = "search-result-desc";
+          p.textContent = doc.description || doc.summary;
+          a.appendChild(p);
+        }
+
+        const meta = document.createElement("div");
+        meta.className = "search-result-meta";
+        (doc.tags || []).forEach((tag) => {
+          const span = document.createElement("span");
+          span.className = "entry-tag-pill";
+          span.textContent = "#" + tag;
+          meta.appendChild(span);
+        });
+        if (doc.songs) {
+          const song = document.createElement("span");
+          song.className = "entry-song-pill";
+          song.textContent = "♫ " + doc.songs;
+          meta.appendChild(song);
+        }
+        if (meta.childNodes.length) a.appendChild(meta);
+
+        li.appendChild(a);
+        resultsEl.appendChild(li);
+      });
+    }
+
+    input.addEventListener("focus", loadIndex, { once: true });
+    input.addEventListener("input", () => {
+      loadIndex().then(() => render(input.value));
+    });
+    loadIndex();
+  })();
+</script>
+{{- end }}

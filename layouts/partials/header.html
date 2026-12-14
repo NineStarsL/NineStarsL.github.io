@@ -1,0 +1,60 @@
+<header class="header">
+    <nav class="header-nav">
+        <div class="logo">
+            {{- $label_text := (site.Params.label.text | default site.Title) }}
+            <a href="{{ "" | absLangURL }}" accesskey="h" title="{{ $label_text }} (Alt + H)" class="brand-link">
+                <span class="brand-monogram" aria-hidden="true">N</span>
+                <span class="brand-text">{{ $label_text }}</span>
+            </a>
+        </div>
+
+        {{- $currentPage := . }}
+        <ul id="menu" class="menu">
+            {{- range site.Menus.main }}
+            {{- $menu_item_url := (cond (strings.HasSuffix .URL "/") .URL (printf "%s/" .URL) ) | absLangURL }}
+            {{- $page_url := $currentPage.Permalink | absLangURL }}
+            {{- $is_home_active := and (eq .Identifier "home") $currentPage.IsHome }}
+            {{- $is_active := or $is_home_active (and (ne .Identifier "home") (eq $menu_item_url $page_url)) }}
+            {{- $is_search := eq .Identifier "search" }}
+            <li>
+                <a href="{{ .URL | absLangURL }}" title="{{ .Title | default .Name }}"
+                {{- cond $is_search (" accesskey=/" | safeHTMLAttr) ("" | safeHTMLAttr ) }}>
+                    <span{{- if $is_active }} class="active"{{- end }}>
+                        {{- .Name -}}
+                    </span>
+                </a>
+            </li>
+            {{- end }}
+        </ul>
+
+        <div class="nav-controls">
+            <div class="style-switcher" role="group" aria-label="切换页面视觉风格">
+                <button type="button" class="style-pill" data-style-option="journal" aria-pressed="false" title="纸感随笔">纸感</button>
+                <button type="button" class="style-pill" data-style-option="glass" aria-pressed="false" title="清透毛玻璃">玻璃</button>
+                <button type="button" class="style-pill" data-style-option="zine" aria-pressed="false" title="极简文艺刊物">刊物</button>
+            </div>
+            {{- if (not site.Params.disableThemeToggle) }}
+            <button id="theme-toggle" class="theme-toggle" accesskey="t" title="切换浅色 / 深色模式 (Alt + T)" aria-label="Toggle theme">
+                <svg class="moon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                </svg>
+                <svg class="sun" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24"
+                    fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="5"></circle>
+                    <line x1="12" y1="1" x2="12" y2="3"></line>
+                    <line x1="12" y1="21" x2="12" y2="23"></line>
+                    <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                    <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                    <line x1="1" y1="12" x2="3" y2="12"></line>
+                    <line x1="21" y1="12" x2="23" y2="12"></line>
+                    <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                    <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                </svg>
+            </button>
+            {{- end }}
+        </div>
+    </nav>
+</header>

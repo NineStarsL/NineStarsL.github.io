@@ -3,10 +3,10 @@ date = '2026-08-09T14:16:19+08:00'
 draft = false
 title = '08.09 DAY7'
 description = '摸鱼日？'
-tags = ['生活']
+tags = ["Singapore"]
 
 [cover]
-image = 'cover.jpg'
+image = 'cover.JPG'
 alt = '8月9日'
 relative = true
 

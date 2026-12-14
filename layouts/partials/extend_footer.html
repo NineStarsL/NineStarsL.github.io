@@ -1,0 +1,190 @@
+<div id="photo-lightbox" class="photo-lightbox" role="dialog" aria-modal="true" aria-label="图片预览" hidden>
+  <div class="lightbox-backdrop" data-lb-close></div>
+  <div class="lightbox-toolbar">
+    <span class="lightbox-counter" id="lb-counter"></span>
+    <button type="button" class="lightbox-btn" id="lb-close" aria-label="关闭预览 (Esc)" data-lb-close>✕</button>
+  </div>
+  <button type="button" class="lightbox-nav lightbox-prev" id="lb-prev" aria-label="上一张 (←)">‹</button>
+  <figure class="lightbox-stage">
+    <img id="lb-img" src="" alt="">
+    <figcaption id="lb-caption" hidden></figcaption>
+  </figure>
+  <button type="button" class="lightbox-nav lightbox-next" id="lb-next" aria-label="下一张 (→)">›</button>
+</div>
+
+<script>
+  // 1. Style switcher (journal | glass | zine)
+  (function () {
+    const allowed = new Set(["journal", "glass", "zine"]);
+    const buttons = [...document.querySelectorAll("[data-style-option]")];
+    if (!buttons.length) return;
+
+    function syncUI(style) {
+      buttons.forEach((btn) => {
+        const active = btn.dataset.styleOption === style;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+    }
+
+    function applyStyle(style) {
+      if (!allowed.has(style)) return;
+      document.documentElement.dataset.style = style;
+      try { localStorage.setItem("pref-style", style); } catch (e) {}
+      syncUI(style);
+    }
+
+    syncUI(document.documentElement.dataset.style || "journal");
+    buttons.forEach((btn) => {
+      btn.addEventListener("click", () => applyStyle(btn.dataset.styleOption));
+    });
+  })();
+
+  // 2. Photo Lightbox (click, keyboard arrows/Esc, touch swipe)
+  (function () {
+    const imgs = [...document.querySelectorAll('img[data-lightbox="post"]')];
+    const modal = document.getElementById("photo-lightbox");
+    if (!imgs.length || !modal) return;
+
+    const lbImg = document.getElementById("lb-img");
+    const lbCaption = document.getElementById("lb-caption");
+    const lbCounter = document.getElementById("lb-counter");
+    const prevBtn = document.getElementById("lb-prev");
+    const nextBtn = document.getElementById("lb-next");
+    let currentIndex = 0;
+    let lastFocused = null;
+    let touchStartX = null;
+
+    function render(index) {
+      currentIndex = (index + imgs.length) % imgs.length;
+      const target = imgs[currentIndex];
+      const fullSrc = target.dataset.lightboxSrc || target.currentSrc || target.src;
+      lbImg.src = fullSrc;
+      lbImg.alt = target.alt || "";
+      const caption = target.title || (target.alt && !/^(照片\d+|image-\d+|IMG_\d+|bread|\d+)$/i.test(target.alt.trim()) ? target.alt : "");
+      if (caption) {
+        lbCaption.textContent = caption;
+        lbCaption.hidden = false;
+      } else {
+        lbCaption.textContent = "";
+        lbCaption.hidden = true;
+      }
+      lbCounter.textContent = imgs.length > 1 ? `${currentIndex + 1} / ${imgs.length}` : "";
+      prevBtn.hidden = imgs.length <= 1;
+      nextBtn.hidden = imgs.length <= 1;
+    }
+
+    function open(index) {
+      lastFocused = document.activeElement;
+      render(index);
+      modal.hidden = false;
+      document.body.classList.add("lightbox-open");
+      document.getElementById("lb-close").focus();
+    }
+
+    function close() {
+      if (modal.hidden) return;
+      modal.hidden = true;
+      document.body.classList.remove("lightbox-open");
+      lbImg.removeAttribute("src");
+      if (lastFocused && typeof lastFocused.focus === "function") lastFocused.focus();
+    }
+
+    imgs.forEach((img, idx) => {
+      img.tabIndex = 0;
+      img.setAttribute("role", "button");
+      img.setAttribute("aria-label", (img.alt ? `放大查看：${img.alt}` : "放大查看图片"));
+      img.addEventListener("click", (e) => {
+        if (img.closest("a")) return;
+        e.preventDefault();
+        open(idx);
+      });
+      img.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          open(idx);
+        }
+      });
+    });
+
+    modal.querySelectorAll("[data-lb-close]").forEach((el) => el.addEventListener("click", close));
+    prevBtn.addEventListener("click", () => render(currentIndex - 1));
+    nextBtn.addEventListener("click", () => render(currentIndex + 1));
+
+    document.addEventListener("keydown", (e) => {
+      if (modal.hidden) return;
+      if (e.key === "Escape") close();
+      else if (e.key === "ArrowLeft" && imgs.length > 1) render(currentIndex - 1);
+      else if (e.key === "ArrowRight" && imgs.length > 1) render(currentIndex + 1);
+    });
+
+    modal.addEventListener("touchstart", (e) => {
+      if (e.touches.length === 1) touchStartX = e.touches[0].clientX;
+    }, { passive: true });
+    modal.addEventListener("touchend", (e) => {
+      if (touchStartX === null || imgs.length <= 1) return;
+      const dx = e.changedTouches[0].clientX - touchStartX;
+      touchStartX = null;
+      if (Math.abs(dx) > 45) render(currentIndex + (dx > 0 ? -1 : 1));
+    }, { passive: true });
+  })();
+</script>
+
+<script type="module">
+  // 3. On-demand Mermaid diagram renderer (pinned version + graceful fallback)
+  const blocks = [...document.querySelectorAll("pre > code.language-mermaid")];
+  if (blocks.length > 0) {
+    const diagrams = blocks.map((code) => {
+      const originalPre = code.parentElement;
+      const container = document.createElement("div");
+      container.className = "mermaid";
+      container.textContent = code.textContent;
+      originalPre.replaceWith(container);
+      return { container, source: code.textContent, originalPre };
+    });
+
+    try {
+      const { default: mermaid } = await import(
+        "https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.esm.min.mjs"
+      );
+      const getTheme = () => document.documentElement.dataset.theme === "dark" ? "dark" : "default";
+      let renderedTheme;
+      let rendering = false;
+
+      const render = async () => {
+        if (rendering) return;
+        rendering = true;
+        try {
+          while (renderedTheme !== getTheme()) {
+            const theme = getTheme();
+            mermaid.initialize({ startOnLoad: false, securityLevel: "strict", theme });
+            const nodes = diagrams.map(({ container, source }) => {
+              container.removeAttribute("data-processed");
+              container.textContent = source;
+              return container;
+            });
+            await mermaid.run({ nodes });
+            renderedTheme = theme;
+          }
+        } catch (error) {
+          renderedTheme = undefined;
+          console.error("Unable to render Mermaid diagrams:", error);
+          diagrams.forEach(({ container, originalPre }) => {
+            if (container.isConnected) container.replaceWith(originalPre);
+          });
+        } finally {
+          rendering = false;
+        }
+      };
+
+      const observer = new MutationObserver(() => { void render(); });
+      observer.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+      await render();
+    } catch (error) {
+      console.error("Unable to load Mermaid:", error);
+      diagrams.forEach(({ container, originalPre }) => {
+        if (container.isConnected) container.replaceWith(originalPre);
+      });
+    }
+  }
+</script>

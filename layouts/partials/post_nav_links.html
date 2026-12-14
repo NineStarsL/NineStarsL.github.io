@@ -1,0 +1,41 @@
+{{- /* Chronological adjacent diary cards with optional cover thumbnails. */ -}}
+{{- $pages := (where site.RegularPages "Type" "in" site.Params.mainSections).ByDate.Reverse }}
+{{- if and (gt (len $pages) 1) (in $pages . ) }}
+<nav class="paginav" aria-label="相邻随笔">
+  {{- with $pages.Next . }}
+  {{- $thumb := "" }}
+  {{- if .Params.cover.image }}
+    {{- $thumb = partial "find_image.html" (dict "page" . "src" .Params.cover.image) }}
+  {{- end }}
+  <a class="prev paginav-card" href="{{ .Permalink }}">
+    {{- if $thumb }}
+    <span class="paginav-thumb">
+      {{- partial "render_optimized_img.html" (dict "img" $thumb "alt" .Title "variant" "thumb") }}
+    </span>
+    {{- end }}
+    <span class="paginav-text">
+      <span class="title">← 上一篇 · {{ .Date.Format "2006.01.02" }}</span>
+      <span class="paginav-name">{{- .Title -}}</span>
+    </span>
+  </a>
+  {{- end }}
+
+  {{- with $pages.Prev . }}
+  {{- $thumb := "" }}
+  {{- if .Params.cover.image }}
+    {{- $thumb = partial "find_image.html" (dict "page" . "src" .Params.cover.image) }}
+  {{- end }}
+  <a class="next paginav-card" href="{{ .Permalink }}">
+    <span class="paginav-text">
+      <span class="title">{{ .Date.Format "2006.01.02" }} · 下一篇 →</span>
+      <span class="paginav-name">{{- .Title -}}</span>
+    </span>
+    {{- if $thumb }}
+    <span class="paginav-thumb">
+      {{- partial "render_optimized_img.html" (dict "img" $thumb "alt" .Title "variant" "thumb") }}
+    </span>
+    {{- end }}
+  </a>
+  {{- end }}
+</nav>
+{{- end }}

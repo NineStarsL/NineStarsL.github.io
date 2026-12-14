@@ -1,0 +1,45 @@
+{{- /* Post-process raw HTML <img> tags (such as inside .image-row) to use WebP srcset + lightbox. */ -}}
+{{- $page := .page -}}
+{{- $html := .content | safeHTML -}}
+{{- $tags := findRE `<img\b[^>]*>` $html -}}
+
+{{- range $tag := $tags -}}
+  {{- if not (in $tag `data-optimized="1"`) -}}
+    {{- $srcMatch := findRESubmatch `\bsrc=["']([^"']+)["']` $tag 1 -}}
+    {{- if gt (len $srcMatch) 0 -}}
+      {{- $src := index (index $srcMatch 0) 1 -}}
+      {{- if and $src (not (or (hasPrefix $src "http://") (hasPrefix $src "https://") (hasPrefix $src "data:") (hasPrefix $src "/"))) -}}
+        {{- $img := partial "find_image.html" (dict "page" $page "src" $src) -}}
+        {{- if $img -}}
+          {{- $alt := "" -}}
+          {{- $altMatch := findRESubmatch `\balt=["']([^"']*)["']` $tag 1 -}}
+          {{- if gt (len $altMatch) 0 -}}
+            {{- $alt = index (index $altMatch 0) 1 -}}
+          {{- end -}}
+          {{- $title := "" -}}
+          {{- $titleMatch := findRESubmatch `\btitle=["']([^"']*)["']` $tag 1 -}}
+          {{- if gt (len $titleMatch) 0 -}}
+            {{- $title = index (index $titleMatch 0) 1 -}}
+          {{- end -}}
+          {{- $class := "" -}}
+          {{- $classMatch := findRESubmatch `\bclass=["']([^"']*)["']` $tag 1 -}}
+          {{- if gt (len $classMatch) 0 -}}
+            {{- $class = index (index $classMatch 0) 1 -}}
+          {{- end -}}
+          {{- $replacement := partial "render_optimized_img.html" (dict
+            "img" $img
+            "alt" $alt
+            "title" $title
+            "class" $class
+            "loading" "lazy"
+            "variant" "content"
+            "lightbox" true
+          ) | strings.TrimSpace -}}
+          {{- $html = replace $html $tag $replacement 1 -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- return ($html | safeHTML) -}}

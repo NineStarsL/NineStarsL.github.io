@@ -1,0 +1,472 @@
+/* =========================================================
+   Home Hero Banner, Month Dividers & Editorial Diary Feed
+   ========================================================= */
+
+/* ---------- Home Hero ---------- */
+.home-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--card-radius);
+  margin-bottom: 36px;
+  border: 1px solid var(--border-subtle);
+  box-shadow: var(--card-shadow);
+  background: var(--bg-surface);
+}
+
+/* Journal & Glass Hero: translucent editorial panel over full-screen wallpaper */
+:root[data-style="journal"] .home-hero,
+:root:not([data-style]) .home-hero,
+:root[data-style="glass"] .home-hero {
+  backdrop-filter: blur(var(--surface-blur)) saturate(135%);
+  -webkit-backdrop-filter: blur(var(--surface-blur)) saturate(135%);
+}
+
+:root[data-style="journal"] .home-hero,
+:root:not([data-style]) .home-hero {
+  border-left: 4px solid var(--accent);
+}
+
+:root[data-style="journal"] .home-hero-inner,
+:root:not([data-style]) .home-hero-inner,
+:root[data-style="glass"] .home-hero-inner {
+  padding: 30px 36px;
+}
+
+/* Zine Hero: pure typographic masthead */
+:root[data-style="zine"] .home-hero {
+  background: transparent;
+  border: 0;
+  border-top: 2px solid var(--border-strong);
+  border-bottom: 1px solid var(--border-subtle);
+  border-radius: 0;
+  margin-bottom: 32px;
+}
+
+:root[data-style="zine"] .home-hero-inner {
+  padding: 28px 0 24px;
+}
+
+.hero-kicker {
+  margin: 0 0 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: var(--accent);
+}
+
+.hero-title {
+  margin: 0 0 8px;
+  font-family: var(--heading-font);
+  font-size: clamp(28px, 4.4vw, 40px);
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.025em;
+  color: var(--ink-primary);
+}
+
+.hero-subtitle {
+  font-family: var(--font-serif);
+  font-size: 16px;
+  font-style: italic;
+  line-height: 1.65;
+  color: var(--ink-muted);
+}
+
+.hero-subtitle p {
+  margin: 0;
+}
+
+.hero-stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 16px;
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+
+.hero-stats strong {
+  font-family: var(--font-mono);
+  font-weight: 600;
+}
+
+.hero-stats a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.hero-stats a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* ---------- Month Group Dividers ---------- */
+.feed-month-divider {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 30px 0 16px;
+  font-family: var(--font-mono);
+}
+
+.feed-month-divider:first-child {
+  margin-top: 4px;
+}
+
+.month-en {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.month-line {
+  flex: 1;
+  height: 1px;
+  background: var(--border-subtle);
+}
+
+.month-num {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+:root[data-style="journal"] .month-en,
+:root:not([data-style]) .month-en,
+:root[data-style="glass"] .month-en {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  backdrop-filter: blur(12px);
+}
+
+:root[data-style="journal"] .month-num,
+:root:not([data-style]) .month-num,
+:root[data-style="glass"] .month-num {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  backdrop-filter: blur(12px);
+}
+
+/* ---------- Diary Entry Cards ---------- */
+.diary-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+:root[data-style="zine"] .diary-feed {
+  gap: 0;
+}
+
+.post-entry {
+  position: relative;
+  display: grid;
+  grid-template-columns: 58px 236px minmax(0, 1fr);
+  column-gap: 22px;
+  align-items: center;
+  margin: 0;
+  padding: 18px 22px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow);
+  transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease, background-color 0.22s ease;
+}
+
+.post-entry.no-cover {
+  grid-template-columns: 58px minmax(0, 1fr);
+}
+
+.post-entry:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--card-shadow-hover);
+  border-color: var(--border-strong);
+  background: var(--bg-surface-hover);
+}
+
+:root[data-style="journal"] .post-entry,
+:root:not([data-style]) .post-entry,
+:root[data-style="glass"] .post-entry {
+  backdrop-filter: blur(var(--surface-blur)) saturate(135%);
+  -webkit-backdrop-filter: blur(var(--surface-blur)) saturate(135%);
+}
+
+:root[data-style="zine"] .post-entry {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--border-subtle);
+  border-radius: 0;
+  padding: 24px 4px;
+}
+
+:root[data-style="zine"] .post-entry:hover {
+  transform: none;
+  background: transparent;
+  border-bottom-color: var(--border-strong);
+}
+
+/* Editorial Date Stamp */
+.entry-date-stamp {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 10px 4px;
+  border-right: 1px solid var(--border-subtle);
+  padding-right: 14px;
+  line-height: 1.1;
+}
+
+.stamp-day {
+  font-family: var(--font-mono);
+  font-size: 26px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  color: var(--ink-primary);
+}
+
+.stamp-weekday {
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+}
+
+.stamp-ym {
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--ink-faint);
+}
+
+/* Cover Photo (3:2 ratio) */
+.post-entry .entry-cover {
+  display: block;
+  margin: 0;
+  overflow: hidden;
+  border-radius: var(--media-radius);
+  aspect-ratio: 3 / 2;
+  background: var(--bg-subtle);
+}
+
+.post-entry .entry-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  border-radius: 0;
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.post-entry:hover .entry-cover img {
+  transform: scale(1.035);
+}
+
+/* Card Body */
+.entry-body {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.entry-header h2 {
+  margin: 0;
+  font-family: var(--heading-font);
+  font-size: 22px;
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  color: var(--ink-primary);
+}
+
+.post-pin-badge,
+.entry-hint {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.5;
+  vertical-align: middle;
+}
+
+.post-pin-badge {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.entry-hint {
+  background: rgba(194, 118, 82, 0.15);
+  color: var(--accent-warm);
+}
+
+.post-entry .entry-content {
+  margin: 0;
+}
+
+.post-entry .post-description {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: var(--ink-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.post-entry .entry-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 7px;
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--ink-faint);
+}
+
+.entry-footer-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+
+.entry-tags-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  margin-left: auto;
+  gap: 6px;
+}
+
+.entry-song-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.entry-tag-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  color: var(--ink-muted);
+  font-size: 11.5px;
+}
+
+.entry-song-pill {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+:root[data-style="zine"] .entry-tag-pill,
+:root[data-style="zine"] .entry-song-pill {
+  border-radius: 2px;
+}
+
+/* Pagination */
+.page-footer {
+  margin-top: 32px;
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.pagination a {
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  color: var(--ink-primary);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.pagination a:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.pagination-info {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-muted);
+  margin: 0 auto;
+}
+
+/* ---------- Mobile Feed ---------- */
+@media (max-width: 760px) {
+  :root[data-style="journal"] .home-hero-inner,
+  :root:not([data-style]) .home-hero-inner,
+  :root[data-style="glass"] .home-hero-inner {
+    padding: 22px 20px;
+  }
+
+  .post-entry,
+  .post-entry.no-cover {
+    grid-template-columns: 1fr;
+    row-gap: 12px;
+    padding: 16px;
+  }
+
+  :root[data-style="zine"] .post-entry,
+  :root[data-style="zine"] .post-entry.no-cover {
+    padding: 20px 0;
+  }
+
+  .entry-date-stamp {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 8px;
+    border-right: 0;
+    padding: 0;
+  }
+
+  .stamp-day {
+    font-size: 18px;
+  }
+
+  .stamp-weekday,
+  .stamp-ym {
+    margin-top: 0;
+  }
+
+  .entry-header h2 {
+    font-size: 19px;
+  }
+}

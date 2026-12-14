@@ -1,0 +1,29 @@
+{{- $items := slice -}}
+
+{{- if not .Date.IsZero -}}
+  {{- $items = $items | append (printf `<time datetime="%s" title="%s">%s</time>` (.Date.Format "2006-01-02T15:04:05Z07:00") (.Date.Format "2006-01-02 15:04") (.Date.Format (default "2006.01.02" site.Params.DateFormat))) -}}
+{{- end -}}
+
+{{- with .Params.location -}}
+  {{- $items = $items | append (printf `<span class="meta-chip meta-location">%s</span>` (. | htmlEscape)) -}}
+{{- end -}}
+
+{{- with .Params.weather -}}
+  {{- $items = $items | append (printf `<span class="meta-chip meta-weather">%s</span>` (. | htmlEscape)) -}}
+{{- end -}}
+
+{{- with .Params.mood -}}
+  {{- $items = $items | append (printf `<span class="meta-chip meta-mood">%s</span>` (. | htmlEscape)) -}}
+{{- end -}}
+
+{{- if (.Param "ShowReadingTime") -}}
+  {{- $items = $items | append (printf `<span>%d 分钟阅读</span>` .ReadingTime) -}}
+{{- end -}}
+
+{{- if (.Param "ShowWordCount") -}}
+  {{- $items = $items | append (printf `<span>%d 字</span>` .WordCount) -}}
+{{- end -}}
+
+{{- with $items -}}
+  {{- delimit . `<span class="meta-sep" aria-hidden="true">·</span>` | safeHTML -}}
+{{- end -}}
